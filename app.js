@@ -1,0 +1,208 @@
+const BAGIAN = {
+  motion: { label: "Motion", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
+  repo: { label: "Repo", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat },
+  extension: { label: "Extension", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
+  harness: { label: "Harness", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
+  video: { label: "Video", judul: "Video tips", intro: "Tutorial dari Instagram, dengan catatan singkat.", data: VIDEO, kartu: kartuVideo },
+};
+
+const $ = (id) => document.getElementById(id);
+let aktif;
+let kategori = "";
+let gerak = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, props = {}, ...anak) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...anak);
+  return node;
+}
+
+function tautan(url, teks) {
+  return el("a", { href: url, target: "_blank", rel: "noopener", textContent: teks });
+}
+
+function blokKode(judul, teks) {
+  const status = el("span", { role: "status" });
+  const tombol = el("button", { type: "button", className: "tombol", textContent: `Salin ${judul}` });
+  let timer;
+  tombol.onclick = async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(teks);
+      status.textContent = "Tersalin";
+    } catch {
+      status.textContent = "Gagal, salin manual";
+    }
+    timer = setTimeout(() => (status.textContent = ""), 2000);
+  };
+  const pre = el("pre", { tabIndex: 0 }, el("code", { textContent: teks }));
+  pre.setAttribute("role", "region");
+  pre.setAttribute("aria-label", `Kode ${judul}`);
+  return el("div", { className: "kode" }, el("div", { className: "kode-atas" }, tombol, status), pre);
+}
+
+function putar(panggung) {
+  const { html, css } = panggung.entri;
+  panggung.shadowRoot.innerHTML = `<style>*{box-sizing:border-box}${css}</style>${html}`;
+}
+
+function diamkan(panggung) {
+  panggung.shadowRoot.append(el("style", { textContent: "*,*::before,*::after{animation:none!important}" }));
+}
+
+const pengamat = new IntersectionObserver((daftar) => {
+  for (const { isIntersecting, target } of daftar) {
+    if (!isIntersecting) continue;
+    pengamat.unobserve(target);
+    if (gerak) putar(target);
+  }
+}, { threshold: 0.4 });
+
+function kartuMotion(m) {
+  const panggung = el("div", { className: "panggung", entri: m });
+  panggung.attachShadow({ mode: "open" });
+  putar(panggung);
+  if (!gerak) diamkan(panggung);
+  pengamat.observe(panggung);
+
+  const aksi = el("div", { className: "aksi" });
+  if (m.css.includes("@keyframes") && m.kategori !== "Scroll") {
+    const ulang = el("button", { type: "button", className: "tombol", textContent: "Putar lagi" });
+    ulang.setAttribute("aria-label", `Putar lagi ${m.nama}`);
+    let timer;
+    ulang.onclick = () => {
+      clearTimeout(timer);
+      putar(panggung);
+      if (!gerak) timer = setTimeout(() => gerak || diamkan(panggung), 4000);
+    };
+    aksi.append(ulang);
+  }
+  return el("article", { className: "motion" },
+    panggung,
+    el("h2", { textContent: m.nama }),
+    el("p", { textContent: m.catatan }),
+    aksi,
+    el("details", {}, el("summary", { textContent: "Lihat kode" }), blokKode("CSS", m.css), blokKode("HTML", m.html)));
+}
+
+function kartuAlat(a) {
+  const isi = el("div", { className: "isi-alat" });
+  if (a.pasang) isi.append(el("h3", { textContent: a.pasangWindows ? "Pasang di macOS / Linux" : "Pasang" }), blokKode("perintah", a.pasang));
+  if (a.pasangWindows) isi.append(el("h3", { textContent: "Pasang di Windows (PowerShell)" }), blokKode("perintah Windows", a.pasangWindows));
+  isi.append(
+    el("h3", { textContent: "Cara pakai" }),
+    el("ol", {}, ...a.pakai.map((langkah) => el("li", { textContent: langkah }))),
+    tautan(a.url, `Buka halaman ${a.nama}`));
+  return el("details", { className: "baris" },
+    el("summary", {},
+      el("h2", { textContent: a.nama }),
+      el("span", { className: "kategori", textContent: a.kategori }),
+      el("p", { textContent: a.fungsi })),
+    isi);
+}
+
+function kartuVideo(v) {
+  const layar = el("div", { className: "layar" });
+  const muat = el("button", { type: "button", className: "tombol", textContent: "Tampilkan video" });
+  muat.setAttribute("aria-label", `Tampilkan video ${v.judul}`);
+  muat.onclick = () => {
+    const alamat = new URL(v.url);
+    layar.replaceChildren(el("iframe", {
+      src: `https://www.instagram.com${alamat.pathname.replace(/\/?$/, "/")}embed/`,
+      title: v.judul,
+      allowFullscreen: true,
+    }));
+  };
+  layar.append(muat);
+  return el("article", { className: "motion" },
+    layar,
+    el("h2", { textContent: v.judul }),
+    el("p", { textContent: v.catatan }),
+    el("p", {}, `Oleh ${v.kreator}. `, tautan(v.url, "Buka di Instagram")));
+}
+
+for (const [id, b] of Object.entries(BAGIAN)) {
+  b.item = b.data.map((data) => ({
+    data,
+    teks: Object.values(data).flat().join(" ").toLowerCase(),
+    node: b.kartu(data),
+  }));
+  b.wadah = el("div", { className: b.kartu === kartuAlat ? "daftar" : "grid", hidden: true }, ...b.item.map((i) => i.node));
+  b.angka = el("span", { className: "angka" });
+  b.link = el("a", { href: `#${id}` }, el("span", { textContent: b.label }), b.angka);
+  $("nav").append(b.link);
+  $("isi").append(b.wadah);
+}
+
+function saring() {
+  const kata = $("cari").value.toLowerCase().split(/\s+/).filter(Boolean);
+  let tampil = 0;
+  for (const b of Object.values(BAGIAN)) {
+    let cocok = 0;
+    for (const i of b.item) {
+      const kena = kata.every((k) => i.teks.includes(k));
+      cocok += kena;
+      const lihat = kena && (b !== aktif || !kategori || i.data.kategori === kategori);
+      i.node.hidden = !lihat;
+      if (b === aktif) tampil += lihat;
+    }
+    b.angka.textContent = cocok;
+  }
+  $("jumlah").textContent =
+    !aktif.data.length ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini."
+    : tampil ? `${tampil} dari ${aktif.data.length} ditampilkan`
+    : "Tidak ada yang cocok di bagian ini. Ganti kata, pilih Semua, atau lihat angka di bagian lain.";
+}
+
+function gambarFilter() {
+  const pilihan = [...new Set(aktif.data.map((d) => d.kategori))];
+  $("filter").replaceChildren(...(pilihan.length > 1 ? ["", ...pilihan] : []).map((k) => {
+    const tombol = el("button", { type: "button", className: "tombol", textContent: k || "Semua" });
+    tombol.setAttribute("aria-pressed", k === kategori);
+    tombol.onclick = () => {
+      kategori = k;
+      for (const t of $("filter").children) t.setAttribute("aria-pressed", t === tombol);
+      saring();
+    };
+    return tombol;
+  }));
+}
+
+function buka() {
+  const id = location.hash.slice(1);
+  aktif = Object.hasOwn(BAGIAN, id) ? BAGIAN[id] : BAGIAN.motion;
+  kategori = "";
+  for (const b of Object.values(BAGIAN)) {
+    b.wadah.hidden = b !== aktif;
+    if (b === aktif) b.link.setAttribute("aria-current", "page");
+    else b.link.removeAttribute("aria-current");
+  }
+  $("judul").textContent = aktif.judul;
+  $("intro").textContent = aktif.intro;
+  $("gerak").hidden = aktif !== BAGIAN.motion;
+  document.title = `${aktif.judul} | Perpustakaan AI`;
+  gambarFilter();
+  saring();
+}
+
+function labelGerak() {
+  $("gerak").textContent = gerak ? "Hentikan semua gerakan" : "Jalankan semua gerakan";
+}
+
+$("gerak").onclick = () => {
+  gerak = !gerak;
+  labelGerak();
+  for (const { node } of BAGIAN.motion.item) {
+    const panggung = node.querySelector(".panggung");
+    putar(panggung);
+    if (!gerak) diamkan(panggung);
+  }
+};
+$("cari").oninput = saring;
+window.addEventListener("hashchange", () => {
+  buka();
+  scrollTo(0, 0);
+  $("judul").focus({ preventScroll: true });
+});
+labelGerak();
+buka();

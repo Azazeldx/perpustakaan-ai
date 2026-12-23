@@ -1,0 +1,35 @@
+# Perpustakaan AI
+
+Koleksi motion CSS, repo AI, extension, harness, dan video tips. Tanpa build dan tanpa database: buka `index.html` langsung juga jalan.
+
+## Nambah isi
+
+| Bagian | File |
+| --- | --- |
+| Motion CSS | `data/motion.js` |
+| Repo, extension, harness | `data/alat.js` |
+| Video Instagram | `data/video.js` |
+
+1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
+2. Jalankan `node cek.mjs`. Kalau ada yang kurang, pesannya menyebut entri dan kolomnya.
+3. Commit dan push ke `main`. Web ikut berubah setelah GitHub Pages selesai deploy.
+
+Bisa juga dari HP: buka filenya di GitHub, tekan ikon pensil, lalu commit.
+
+Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
+
+```js
+{
+  judul: "Cara pakai subagent",
+  kategori: "Tips",
+  kreator: "@namaakun",
+  url: "https://www.instagram.com/reel/KODE/",
+  catatan: "Inti videonya dalam satu atau dua kalimat.",
+},
+```
+
+Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
+
+Kategori baru muncul sendiri di filter. Di dalam `html` dan `css`, tulis backtick sebagai `` \` ``.
+
+Video hanya di-embed dari postingan publik aslinya, jangan upload ulang. Isi `catatan` supaya intinya tetap ada kalau postingannya dihapus.

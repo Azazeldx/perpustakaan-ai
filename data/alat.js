@@ -1,0 +1,236 @@
+const REPO = [
+  {
+    nama: "ponytail",
+    kategori: "Kualitas kode",
+    url: "https://github.com/DietrichGebert/ponytail",
+    fungsi: "Bikin AI berpikir seperti senior dev yang malas: kode sesedikit mungkin, tapi masalahnya tetap beres.",
+    pasang: `/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail`,
+    pakai: [
+      "Jalankan perintah pasang di dalam Claude Code.",
+      "Ketik /ponytail untuk menyalakan. Levelnya lite, full, atau ultra.",
+      "Ketik /ponytail-review untuk memeriksa perubahan, atau /ponytail-audit untuk seluruh repo.",
+      "Ketik \"stop ponytail\" untuk mematikan.",
+    ],
+  },
+  {
+    nama: "codebase-memory-mcp",
+    kategori: "Paham codebase",
+    url: "https://github.com/DeusData/codebase-memory-mcp",
+    fungsi: "Mengubah codebase jadi graph lokal, supaya AI bisa mencari fungsi dan pemanggilnya tanpa membaca semua file.",
+    pasang: `curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash`,
+    pasangWindows: `Invoke-WebRequest -Uri https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.ps1 -OutFile install.ps1
+Unblock-File .\\install.ps1
+.\\install.ps1`,
+    pakai: [
+      "Baca dulu isi script sebelum menjalankannya.",
+      "Restart AI agent setelah terpasang.",
+      "Buka project, lalu bilang \"Index this project\".",
+      "Tanya hal struktural, misalnya \"siapa yang memanggil fungsi login?\".",
+    ],
+  },
+  {
+    nama: "graphify",
+    kategori: "Paham codebase",
+    url: "https://github.com/Graphify-Labs/graphify",
+    fungsi: "Mengubah kode, dokumen, dan PDF jadi knowledge graph yang bisa ditanya.",
+    pasang: `uv tool install graphifyy
+graphify install`,
+    pakai: [
+      "Nama paketnya memang graphifyy, dengan dua huruf y.",
+      "Di dalam project, ketik /graphify . di Claude Code.",
+      "Tanya lewat terminal: graphify explain \"NamaFungsi\".",
+      "Cari hubungan dua hal: graphify path \"A\" \"B\".",
+    ],
+  },
+  {
+    nama: "taste-skill",
+    kategori: "Desain web",
+    url: "https://github.com/Leonxlnx/taste-skill",
+    fungsi: "Memberi AI arah desain dan pemeriksaan di browser, supaya hasil webnya tidak terlihat generik.",
+    pasang: `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend`,
+    pakai: [
+      "Pasang, lalu minta AI membuat atau merombak halaman seperti biasa.",
+      "Sebut nama skill design-taste-frontend kalau AI tidak memakainya sendiri.",
+    ],
+  },
+  {
+    nama: "modern-web-guidance",
+    kategori: "Desain web",
+    url: "https://github.com/GoogleChrome/modern-web-guidance",
+    fungsi: "Panduan web terbaru dari tim Chrome, supaya AI tidak memakai cara lama.",
+    pasang: `npx modern-web-guidance@latest install`,
+    pakai: [
+      "Setelah terpasang, AI mencari panduannya sendiri saat mengerjakan HTML, CSS, atau JS.",
+      "Bisa juga dicari manual: npx modern-web-guidance@latest search \"animate a dialog\".",
+    ],
+  },
+  {
+    nama: "humanizer",
+    kategori: "Tulisan & riset",
+    url: "https://github.com/blader/humanizer",
+    fungsi: "Menghapus ciri tulisan AI dari teks tanpa mengubah maksudnya.",
+    pasang: `npx skills add blader/humanizer`,
+    pakai: ["Tempel teksnya, lalu minta AI merapikannya dengan skill humanizer."],
+  },
+  {
+    nama: "academic-research-skills",
+    kategori: "Tulisan & riset",
+    url: "https://github.com/Imbad0202/academic-research-skills",
+    fungsi: "Alur riset sampai paper di Claude Code: cari sumber, tulis, review, revisi.",
+    pasang: `/plugin marketplace add Imbad0202/academic-research-skills
+/plugin install academic-research-skills`,
+    pakai: [
+      "Minta tahap yang dibutuhkan, misalnya literature review atau cek sitasi.",
+      "Tetap periksa setiap sumber sebelum dipakai di tugas.",
+    ],
+  },
+  {
+    nama: "scientific-agent-skills",
+    kategori: "Tulisan & riset",
+    url: "https://github.com/K-Dense-AI/scientific-agent-skills",
+    fungsi: "Kumpulan skill sains, dari biologi dan kimia sampai manajemen sitasi.",
+    pasang: `npx skills add K-Dense-AI/scientific-agent-skills`,
+    pakai: ["Pilih skill yang perlu saja saat ditanya. Koleksinya besar."],
+  },
+  {
+    nama: "anthropics/skills",
+    kategori: "Kumpulan skill",
+    url: "https://github.com/anthropics/skills",
+    fungsi: "Skill resmi Anthropic, termasuk untuk file Word, PDF, PowerPoint, dan Excel.",
+    pasang: `/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills`,
+    pakai: ["Minta langsung hasilnya, misalnya \"buatkan laporan ini jadi .docx\"."],
+  },
+  {
+    nama: "vercel-labs/skills",
+    kategori: "Kumpulan skill",
+    url: "https://github.com/vercel-labs/skills",
+    fungsi: "Tool npx skills untuk mencari dan memasang skill ke banyak AI agent.",
+    pasang: `npx skills find`,
+    pakai: [
+      "Cari skill dengan npx skills find.",
+      "Pasang dengan npx skills add pemilik/repo.",
+      "Baca isi skill sebelum memasang, karena AI akan mengikuti instruksinya.",
+    ],
+  },
+];
+
+const EXTENSION = [
+  {
+    nama: "Claude Code",
+    kategori: "VS Code",
+    url: "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+    fungsi: "Panel chat Claude Code di samping file yang sedang dibuka.",
+    pasang: `code --install-extension anthropic.claude-code`,
+    pakai: ["Pasang, login, lalu buka panel Claude dari editor."],
+  },
+  {
+    nama: "Codex",
+    kategori: "VS Code",
+    url: "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
+    fungsi: "Coding agent OpenAI di dalam VS Code. Termasuk dalam paket ChatGPT berbayar.",
+    pasang: `code --install-extension openai.chatgpt`,
+    pakai: ["Pasang, lalu login dengan akun ChatGPT."],
+  },
+  {
+    nama: "GitHub Copilot",
+    kategori: "VS Code",
+    url: "https://marketplace.visualstudio.com/items?itemName=GitHub.copilot",
+    fungsi: "Saran kode sambil mengetik, dari GitHub.",
+    pasang: `code --install-extension GitHub.copilot`,
+    pakai: ["Login dengan akun GitHub, lalu tekan Tab untuk menerima saran."],
+  },
+  {
+    nama: "Cline",
+    kategori: "VS Code",
+    url: "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev",
+    fungsi: "Agent open source yang mengedit file dan menjalankan perintah, dengan izin di tiap langkah.",
+    pasang: `code --install-extension saoudrizwan.claude-dev`,
+    pakai: ["Pilih penyedia model, tulis tugasnya, lalu setujui tiap langkah."],
+  },
+  {
+    nama: "Continue",
+    kategori: "VS Code",
+    url: "https://marketplace.visualstudio.com/items?itemName=Continue.continue",
+    fungsi: "Code agent open source untuk VS Code.",
+    pasang: `code --install-extension Continue.continue`,
+    pakai: ["Pasang, lalu atur model yang mau dipakai."],
+  },
+  {
+    nama: "React Developer Tools",
+    kategori: "Chrome",
+    url: "https://chromewebstore.google.com/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi",
+    fungsi: "Menambah tab Components dan Profiler di DevTools untuk memeriksa aplikasi React.",
+    pakai: ["Pasang dari Chrome Web Store, buka web React, lalu buka DevTools."],
+  },
+];
+
+const HARNESS = [
+  {
+    nama: "Claude Code",
+    kategori: "Terminal",
+    url: "https://github.com/anthropics/claude-code",
+    fungsi: "Coding agent resmi Anthropic.",
+    pasang: `curl -fsSL https://claude.ai/install.sh | bash`,
+    pasangWindows: `irm https://claude.ai/install.ps1 | iex`,
+    pakai: ["Masuk ke folder project, lalu ketik claude."],
+  },
+  {
+    nama: "Codex CLI",
+    kategori: "Terminal",
+    url: "https://github.com/openai/codex",
+    fungsi: "Coding agent open source dari OpenAI.",
+    pasang: `npm install -g @openai/codex`,
+    pakai: ["Masuk ke folder project, lalu ketik codex."],
+  },
+  {
+    nama: "Gemini CLI",
+    kategori: "Terminal",
+    url: "https://github.com/google-gemini/gemini-cli",
+    fungsi: "Agent terminal open source dari Google. Menurut README-nya, kini dirawat untuk pengguna enterprise Gemini Code Assist.",
+    pasang: `npm install -g @google/gemini-cli`,
+    pakai: ["Cek dulu di README apakah jenis akunmu didukung.", "Masuk ke folder project, lalu ketik gemini."],
+  },
+  {
+    nama: "OpenCode",
+    kategori: "Terminal",
+    url: "https://github.com/anomalyco/opencode",
+    fungsi: "Coding agent open source. Tersedia juga sebagai aplikasi desktop.",
+    pasang: `npm i -g @opencode/cli@latest`,
+    pakai: ["Masuk ke folder project, lalu ketik opencode.", "Tekan Tab untuk berpindah antara dua agent bawaannya."],
+  },
+  {
+    nama: "oh-my-pi (omp)",
+    kategori: "Terminal",
+    url: "https://github.com/can1357/oh-my-pi",
+    fungsi: "Coding agent dengan fitur IDE bawaan. Bisa membaca CLAUDE.md dan AGENTS.md yang sudah ada.",
+    pasang: `curl -fsSL https://omp.sh/install | sh`,
+    pasangWindows: `irm https://omp.sh/install.ps1 | iex`,
+    pakai: ["Masuk ke folder project, lalu ketik omp.", "Ketik /collab untuk mengajak teman ke sesi yang sama."],
+  },
+  {
+    nama: "Aider",
+    kategori: "Terminal",
+    url: "https://github.com/Aider-AI/aider",
+    fungsi: "Pair programming di terminal. Tiap perubahan otomatis di-commit, jadi gampang dibatalkan.",
+    pasang: `python -m pip install aider-install
+aider-install`,
+    pakai: ["Siapkan API key.", "Di folder project: aider --model sonnet --api-key anthropic=<key>"],
+  },
+  {
+    nama: "Cline CLI",
+    kategori: "Terminal",
+    url: "https://github.com/cline/cline",
+    fungsi: "Versi terminal dari Cline. Tersedia juga sebagai extension dan SDK.",
+    pasang: `npm i -g cline`,
+    pakai: ["Masuk ke folder project, lalu ketik cline."],
+  },
+  {
+    nama: "Orca",
+    kategori: "Aplikasi",
+    url: "https://github.com/stablyai/orca",
+    fungsi: "Menjalankan banyak agent sekaligus dengan langganan sendiri, misalnya Claude Code dan Codex. Ada di desktop dan mobile.",
+    pakai: ["Unduh dari orca.dev, lalu buka project dan pilih agent yang mau dijalankan."],
+  },
+];
