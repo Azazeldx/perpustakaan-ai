@@ -32,16 +32,22 @@ function ikon(d) {
 function blokKode(judul, teks) {
   const status = el("span", { role: "status" });
   const tombol = el("button", { type: "button", className: "tombol", textContent: `Salin ${judul}` });
+  tombol.style.minWidth = `${tombol.textContent.length + 4}ch`;
   let timer;
   tombol.onclick = async () => {
     clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(teks);
-      status.textContent = "Tersalin";
+      tombol.textContent = "Tersalin";
+      tombol.classList.add("tersalin");
     } catch {
       status.textContent = "Gagal, salin manual";
     }
-    timer = setTimeout(() => (status.textContent = ""), 2000);
+    timer = setTimeout(() => {
+      tombol.textContent = `Salin ${judul}`;
+      tombol.classList.remove("tersalin");
+      status.textContent = "";
+    }, 1500);
   };
   const pre = el("pre", { tabIndex: 0 }, el("code", { textContent: teks }));
   pre.setAttribute("role", "region");
@@ -49,9 +55,21 @@ function blokKode(judul, teks) {
   return el("div", { className: "kode" }, el("div", { className: "kode-atas" }, tombol, status), pre);
 }
 
+function kecepatan() {
+  return Number(document.querySelector("input[name=kecepatan]:checked")?.value || 1);
+}
+
+function terapkanKecepatan(panggung) {
+  const animasi = panggung.shadowRoot?.getAnimations?.({ subtree: true }) || panggung.getAnimations?.({ subtree: true }) || [];
+  for (const animasiItem of animasi) animasiItem.playbackRate = kecepatan();
+}
+
 function putar(panggung) {
   const { html, css } = panggung.entri;
-  panggung.shadowRoot.innerHTML = `<style>*{box-sizing:border-box}${css}</style>${html}`;
+  const gaya = el("style", { textContent: `*{box-sizing:border-box}${css}` });
+  const isi = el("template", { innerHTML: html });
+  panggung.shadowRoot.replaceChildren(gaya, isi.content.cloneNode(true));
+  terapkanKecepatan(panggung);
 }
 
 function diamkan(panggung) {
@@ -63,11 +81,12 @@ const pengamat = new IntersectionObserver((daftar) => {
     if (!isIntersecting) continue;
     pengamat.unobserve(target);
     if (gerak) putar(target);
+    terapkanKecepatan(target);
   }
 }, { threshold: 0.4 });
 
 function kartuMotion(m) {
-  const panggung = el("div", { className: "panggung", entri: m });
+  const panggung = el("div", { className: "panggung", entri: { html: m.html, css: m.css } });
   panggung.attachShadow({ mode: "open" });
   putar(panggung);
   if (!gerak) diamkan(panggung);
@@ -85,12 +104,47 @@ function kartuMotion(m) {
     };
     aksi.append(ulang);
   }
+  const kode = el("code", {
+    contentEditable: "plaintext-only",
+    spellcheck: false,
+    role: "textbox",
+    textContent: panggung.entri.css,
+  });
+  kode.setAttribute("aria-multiline", "true");
+  kode.setAttribute("aria-label", `Edit CSS ${m.nama}`);
+  const salin = el("button", { type: "button", className: "tombol", textContent: "Salin CSS" });
+  salin.style.minWidth = "9ch";
+  const kembalikan = el("button", { type: "button", className: "tombol", textContent: "Kembalikan", hidden: true });
+  const status = el("span", { role: "status" });
+  let timer;
+  const perbaruiKode = () => {
+    panggung.entri.css = kode.textContent;
+    kembalikan.hidden = panggung.entri.css === m.css;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      putar(panggung);
+      if (!gerak) diamkan(panggung);
+    }, 200);
+  };
+  kode.oninput = perbaruiKode;
+  salin.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(kode.textContent);
+      salin.textContent = "Tersalin";
+      salin.classList.add("tersalin");
+      setTimeout(() => { salin.textContent = "Salin CSS"; salin.classList.remove("tersalin"); }, 1500);
+    } catch { status.textContent = "Gagal, salin manual"; }
+  };
+  kembalikan.onclick = () => {
+    kode.textContent = m.css;
+    perbaruiKode();
+  };
   return el("article", { className: "motion" },
     panggung,
     el("h2", { textContent: m.nama }),
     el("p", { textContent: m.catatan }),
     aksi,
-    el("details", {}, el("summary", { textContent: "Lihat kode" }), blokKode("CSS", m.css), blokKode("HTML", m.html)));
+    el("details", {}, el("summary", { textContent: "Lihat kode" }), el("p", { className: "petunjuk-kode", textContent: "Ubah kodenya, contoh di atas ikut berubah." }), el("div", { className: "kode kode-edit" }, el("div", { className: "kode-atas" }, salin, kembalikan, status), el("pre", {}, kode)), blokKode("HTML", m.html)));
 }
 
 function penjelasanRepo() {
@@ -177,13 +231,13 @@ function formatKonteks(nilai) {
   return `${angka(nilai)} token`;
 }
 
-function ringkasanBenchmark(id, benchmark, skor) {
+function ringkasanBenchmark(id, benchmark, skor, urutan = 0) {
   const semua = Object.values(DETAIL).map((d) => d.skor[id]);
   const terendah = Math.min(...semua);
   const persen = benchmark.satuan === "%" ? skor : 5 + ((skor - terendah) / (Math.max(...semua) - terendah)) * 95;
   const isi = el("div", { className: "benchmark-isi" },
     el("div", { className: "benchmark-atas" }, el("span", { textContent: benchmark.nama }), el("span", { className: "benchmark-skor", textContent: `${angka(skor)}${benchmark.satuan === "%" ? "%" : " Elo"}` })),
-    el("div", { className: "benchmark-batang", ariaHidden: "true" }, el("span", { style: `width: ${persen}%` })),
+    el("div", { className: "benchmark-batang", ariaHidden: "true" }, el("span", { style: `width: ${persen}%; --urutan: ${urutan}` })),
     el("small", { textContent: `Peringkat ${peringkat(skor, semua)} dari ${semua.length}` }));
   return el("details", { className: "baris" }, el("summary", {}, isi), el("div", { className: "benchmark-detail" },
     el("dl", {}, ...[["Yang diuji", benchmark.uji], ["Cara menilai", benchmark.nilai], ["Gunanya", benchmark.guna], ["Contoh", benchmark.contoh], ["Bobot di indeks", benchmark.bobot || "Tidak ikut dihitung"]].flatMap(([label, nilai]) => barisDetail(label, nilai))),
@@ -205,13 +259,25 @@ function bukaDetail(t) {
   for (const id of ids) (bidang[BENCHMARK[id].bidang] ??= []).push(id);
   isiDetail.replaceChildren(
     el("header", { className: "detail-kepala" }, ...(t.logo ? [el("img", { src: `logo/${t.logo}`, alt: "", width: 32, height: 32 })] : []), el("div", {}, el("h2", { id: "judul-detail", textContent: t.nama }), el("p", { textContent: t.catatan || "" }))),
-    el("div", { className: "detail-indeks" }, el("strong", { textContent: t.nilai }), el("div", {}, el("span", { textContent: "Skor indeks" }), el("small", { textContent: `Tier ${t.tier}, peringkat ${peringkat(nilai, nilaiModel)} dari ${model.length}` }))),
+    el("div", { className: "detail-indeks" }, el("strong", { className: "indeks-animasi", textContent: "0", ariaHidden: "true" }), el("span", { className: "sr-only", textContent: t.nilai }), el("div", {}, el("span", { textContent: "Skor indeks" }), el("small", { textContent: `Tier ${t.tier}, peringkat ${peringkat(nilai, nilaiModel)} dari ${model.length}` }))),
     el("dl", { className: "detail-data" }, ...fields.flatMap(([label, value]) => barisDetail(label, value))),
     el("h3", { textContent: "Skor benchmark" }), el("p", { className: "detail-pengantar", textContent: `Pencet benchmark untuk melihat penjelasannya. Peringkat dihitung dari ${model.length} model di halaman ini.` }),
     ...Object.entries(bidang).flatMap(([nama, daftar]) =>
-      [el("h4", { textContent: nama }), ...daftar.map((id) => ringkasanBenchmark(id, BENCHMARK[id], d.skor[id]))]),
+      [el("h4", { textContent: nama }), ...daftar.map((id, urutan) => ringkasanBenchmark(id, BENCHMARK[id], d.skor[id], urutan))]),
   );
   detail.showModal();
+  const angkaIndeks = isiDetail.querySelector(".indeks-animasi");
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const desimal = (t.nilai.split(",")[1] || "").length;
+    const mulai = performance.now();
+    const hitung = (waktu) => {
+      const kemajuan = Math.min(1, (waktu - mulai) / 600);
+      angkaIndeks.textContent = (nilai * kemajuan).toLocaleString("id-ID", { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
+      if (kemajuan < 1) requestAnimationFrame(hitung);
+      else angkaIndeks.textContent = t.nilai;
+    };
+    requestAnimationFrame(hitung);
+  } else angkaIndeks.textContent = t.nilai;
   isiDetail.scrollTop = 0;
   document.body.classList.add("dialog-buka");
 }
@@ -308,6 +374,28 @@ function saring() {
     : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
 }
 
+function animasikanMasuk() {
+  document.querySelectorAll("#isi .grid:not([hidden]), #isi .daftar:not([hidden])").forEach((wadah) => {
+    [...wadah.children].filter((node) => !node.hidden).slice(0, 10).forEach((node, i) => {
+      node.style.setProperty("--urutan", i);
+      node.classList.remove("masuk");
+      void node.offsetWidth;
+      node.classList.add("masuk");
+    });
+  });
+  document.querySelectorAll("#isi .tingkat:not([hidden])").forEach((tingkat, i) => {
+    tingkat.style.setProperty("--urutan", i);
+    tingkat.classList.remove("masuk");
+    void tingkat.offsetWidth;
+    tingkat.classList.add("masuk");
+  });
+  for (const node of [$("judul"), $("intro")]) {
+    node.classList.remove("masuk");
+    void node.offsetWidth;
+    node.classList.add("masuk");
+  }
+}
+
 function tandai(link, ya, nilai = "page") {
   if (ya) link.setAttribute("aria-current", nilai);
   else link.removeAttribute("aria-current");
@@ -331,8 +419,10 @@ function buka() {
   $("judul").textContent = aktif.judul;
   $("intro").textContent = aktif.intro;
   $("gerak").hidden = aktif !== BAGIAN.motion;
+  $("kecepatan").hidden = aktif !== BAGIAN.motion;
   document.title = `${aktif.judul} | Perpustakaan AI`;
   saring();
+  animasikanMasuk();
 }
 
 function labelGerak() {
@@ -346,17 +436,25 @@ $("gerak").onclick = () => {
     const panggung = node.querySelector(".panggung");
     putar(panggung);
     if (!gerak) diamkan(panggung);
+    terapkanKecepatan(panggung);
   }
 };
+document.querySelectorAll("input[name=kecepatan]").forEach((input) => input.addEventListener("change", () => {
+  for (const { node } of BAGIAN.motion.item) terapkanKecepatan(node.querySelector(".panggung"));
+}));
 $("cari").oninput = saring;
 $("nav").onclick = $("panel").onclick = (e) => {
   if (e.target.closest("a")) e.currentTarget.hidePopover?.();
 };
 window.addEventListener("hashchange", () => {
-  const lama = aktif;
-  buka();
-  scrollTo(0, 0);
-  if (aktif !== lama) $("judul").focus({ preventScroll: true });
+  const pindah = () => {
+    const lama = aktif;
+    buka();
+    scrollTo(0, 0);
+    if (aktif !== lama) $("judul").focus({ preventScroll: true });
+  };
+  if (document.startViewTransition) document.startViewTransition(pindah);
+  else pindah();
 });
 labelGerak();
 buka();
