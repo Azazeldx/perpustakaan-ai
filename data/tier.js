@@ -1,6 +1,6 @@
 const PAPAN = {
   "Model AI": {
-    penjelasan: "Skor kecerdasan gabungan dari 9 tes, per 23 Desember 2026. S mulai 58, A mulai 50, B mulai 40, C mulai 30, sisanya D. Tidak semua model di sumbernya ditampilkan. Harga dalam dolar per 1 juta token, masuk / keluar.",
+    penjelasan: "Skor kecerdasan gabungan dari 9 tes, per 23 Desember 2026. S mulai 58, A mulai 50, B mulai 40, C mulai 30, sisanya D. Tidak semua model di sumbernya ditampilkan. Harga dalam dolar per 1 juta token, masuk / keluar. Pencet model untuk melihat semua skornya.",
     sumber: "https://artificialanalysis.ai/leaderboards/models",
     namaSumber: "Artificial Analysis Intelligence Index v5.1",
   },

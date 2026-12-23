@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const kode = ["motion", "alat", "tier", "library", "vendor", "video"].map((f) => readFileSync(new URL(`data/${f}.js`, import.meta.url), "utf8")).join("\n");
-const data = vm.runInNewContext(`${kode}\n;({ MOTION, REPO, TIER, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO })`);
+const kode = ["motion", "alat", "tier", "library", "vendor", "video", "benchmark", "model"].map((f) => readFileSync(new URL(`data/${f}.js`, import.meta.url), "utf8")).join("\n");
+const data = vm.runInNewContext(`${kode}\n;({ MOTION, REPO, TIER, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, BENCHMARK, DETAIL })`);
 
 const wajib = {
   MOTION: ["nama", "kategori", "catatan", "html", "css"],
@@ -17,6 +17,7 @@ const wajib = {
 };
 
 for (const [bagian, daftar] of Object.entries(data)) {
+  if (bagian === "BENCHMARK" || bagian === "DETAIL") continue;
   const nama = daftar.map((d) => (bagian === "TIER" ? `${d.kategori}: ${d.nama}` : d.nama ?? d.judul));
   assert.equal(new Set(nama).size, nama.length, `${bagian}: ada nama yang dobel`);
   daftar.forEach((d, i) => {
@@ -36,3 +37,17 @@ for (const [bagian, daftar] of Object.entries(data)) {
   });
   console.log(`${bagian}: ${daftar.length} oke`);
 }
+
+const model = data.TIER.filter((d) => d.kategori === "Model AI");
+assert.deepEqual(Object.keys(data.DETAIL).sort(), Array.from(model, (d) => d.nama).sort(), "DETAIL dan Model AI harus sama");
+for (const [nama, d] of Object.entries(data.DETAIL)) {
+  assert.deepEqual(Object.keys(d.skor).sort(), Object.keys(data.BENCHMARK).sort(), `${nama}: skor harus persis mengikuti benchmark`);
+  for (const nilai of Object.values(d.skor)) assert.equal(typeof nilai, "number", `${nama}: skor harus angka`);
+}
+for (const [id, b] of Object.entries(data.BENCHMARK)) {
+  for (const k of ["nama", "bidang", "satuan", "uji", "nilai", "guna", "contoh", "sumber"]) assert.ok(typeof b[k] === "string" && b[k].trim(), `BENCHMARK "${id}": "${k}" belum diisi`);
+  assert.ok(b.satuan === "%" || b.satuan === "Elo", `BENCHMARK "${id}": satuan harus % atau Elo`);
+  assert.match(b.sumber, /^https:\/\//, `BENCHMARK "${id}": sumber harus diawali https://`);
+}
+console.log(`BENCHMARK: ${Object.keys(data.BENCHMARK).length} oke`);
+console.log(`DETAIL: ${Object.keys(data.DETAIL).length} oke`);

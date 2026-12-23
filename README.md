@@ -9,6 +9,8 @@ Koleksi motion CSS, repo AI, tier list, extension, harness, library, vendor, dan
 | Motion CSS | `data/motion.js` |
 | Repo, extension, harness | `data/alat.js` |
 | Tier list | `data/tier.js` |
+| Detail model | `data/model.js` |
+| Benchmark | `data/benchmark.js` |
 | Library | `data/library.js` |
 | Vendor | `data/vendor.js` |
 | Video Instagram | `data/video.js` |

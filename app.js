@@ -125,9 +125,14 @@ function kecocokan(a) {
 }
 
 function kartuTier(t) {
+  let nama = t.nama;
+  if (t.kategori === "Model AI") {
+    nama = el("button", { type: "button", className: "model-buka", textContent: t.nama, onclick: () => bukaDetail(t) });
+    nama.setAttribute("aria-haspopup", "dialog");
+  }
   return el("li", { className: "kotak" },
     ...(t.logo ? [el("span", { className: "logo" }, el("img", { src: `logo/${t.logo}`, alt: "", loading: "lazy", width: 20, height: 20 }))] : []),
-    el("strong", { textContent: t.nama }),
+    el("strong", {}, nama),
     el("span", { className: "nilai", textContent: t.nilai }),
     ...(t.catatan ? [el("small", { textContent: t.catatan })] : []));
 }
@@ -145,6 +150,75 @@ function papanTier(item) {
       }));
   });
 }
+
+const detail = $("detail");
+const isiDetail = $("isi-detail");
+
+function angka(nilai, maksimum = 2) {
+  return nilai == null ? "Belum ada data" : Number(nilai).toLocaleString("id-ID", { maximumFractionDigits: maksimum });
+}
+
+function peringkat(nilai, daftar) {
+  return 1 + daftar.filter((n) => n > nilai).length;
+}
+
+function daftarModel() {
+  return TIER.filter((t) => t.kategori === "Model AI");
+}
+
+function barisDetail(label, nilai) {
+  return [el("dt", { textContent: label }), el("dd", { textContent: nilai == null ? "Belum ada data" : nilai })];
+}
+
+function formatKonteks(nilai) {
+  if (nilai == null) return "Belum ada data";
+  if (nilai >= 1000000 && nilai % 1000000 === 0) return `${nilai / 1000000} juta token`;
+  if (nilai >= 1000) return `${Math.round(nilai / 1000).toLocaleString("id-ID")} ribu token`;
+  return `${angka(nilai)} token`;
+}
+
+function ringkasanBenchmark(id, benchmark, skor) {
+  const semua = Object.values(DETAIL).map((d) => d.skor[id]);
+  const terendah = Math.min(...semua);
+  const persen = benchmark.satuan === "%" ? skor : 5 + ((skor - terendah) / (Math.max(...semua) - terendah)) * 95;
+  const isi = el("div", { className: "benchmark-isi" },
+    el("div", { className: "benchmark-atas" }, el("span", { textContent: benchmark.nama }), el("span", { className: "benchmark-skor", textContent: `${angka(skor)}${benchmark.satuan === "%" ? "%" : " Elo"}` })),
+    el("div", { className: "benchmark-batang", ariaHidden: "true" }, el("span", { style: `width: ${persen}%` })),
+    el("small", { textContent: `Peringkat ${peringkat(skor, semua)} dari ${semua.length}` }));
+  return el("details", { className: "baris" }, el("summary", {}, isi), el("div", { className: "benchmark-detail" },
+    el("dl", {}, ...[["Yang diuji", benchmark.uji], ["Cara menilai", benchmark.nilai], ["Gunanya", benchmark.guna], ["Contoh", benchmark.contoh], ["Bobot di indeks", benchmark.bobot || "Tidak ikut dihitung"]].flatMap(([label, nilai]) => barisDetail(label, nilai))),
+    tautan(benchmark.sumber, "Buka halaman benchmark")));
+}
+
+function bukaDetail(t) {
+  const d = DETAIL[t.nama];
+  const model = daftarModel();
+  const nilai = Number(t.nilai.replace(",", "."));
+  const nilaiModel = model.map((m) => Number(m.nilai.replace(",", ".")));
+  const fields = [
+    ["Mode yang dites", d.varian], ["Konteks", formatKonteks(d.konteks)], ["Kecepatan", d.kecepatan == null ? null : `${angka(d.kecepatan)} token/detik`],
+    ["Jeda jawaban", d.jeda == null ? null : `${angka(d.jeda)} detik`], ["Biaya per tugas", d.biaya == null ? null : `$${angka(d.biaya)}`],
+    ["Waktu per tugas", d.waktu == null ? null : `${angka(d.waktu)} menit`], ["Jenis", d.terbuka ? "Open-weight, bisa diunduh" : "Tertutup, lewat API"],
+  ].filter(([label, value]) => label !== "Mode yang dites" || value);
+  const bidang = {};
+  const ids = Object.keys(BENCHMARK);
+  for (const id of ids) (bidang[BENCHMARK[id].bidang] ??= []).push(id);
+  isiDetail.replaceChildren(
+    el("header", { className: "detail-kepala" }, ...(t.logo ? [el("img", { src: `logo/${t.logo}`, alt: "", width: 32, height: 32 })] : []), el("div", {}, el("h2", { id: "judul-detail", textContent: t.nama }), el("p", { textContent: t.catatan || "" }))),
+    el("div", { className: "detail-indeks" }, el("strong", { textContent: t.nilai }), el("div", {}, el("span", { textContent: "Skor indeks" }), el("small", { textContent: `Tier ${t.tier}, peringkat ${peringkat(nilai, nilaiModel)} dari ${model.length}` }))),
+    el("dl", { className: "detail-data" }, ...fields.flatMap(([label, value]) => barisDetail(label, value))),
+    el("h3", { textContent: "Skor benchmark" }), el("p", { className: "detail-pengantar", textContent: `Pencet benchmark untuk melihat penjelasannya. Peringkat dihitung dari ${model.length} model di halaman ini.` }),
+    ...Object.entries(bidang).flatMap(([nama, daftar]) =>
+      [el("h4", { textContent: nama }), ...daftar.map((id) => ringkasanBenchmark(id, BENCHMARK[id], d.skor[id]))]),
+  );
+  detail.showModal();
+  isiDetail.scrollTop = 0;
+  document.body.classList.add("dialog-buka");
+}
+
+$("tutup-detail").onclick = () => detail.close();
+detail.addEventListener("close", () => document.body.classList.remove("dialog-buka"));
+detail.addEventListener("click", (e) => { if (e.target === detail) detail.close(); });
 
 function kartuAlat(a) {
   const isi = el("div", { className: "isi-alat" });
