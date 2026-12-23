@@ -1,18 +1,27 @@
 # Perpustakaan AI
 
-Koleksi motion CSS, repo AI, tier list, extension, harness, library, vendor, dan video tips. Tanpa build dan tanpa database: buka `index.html` langsung juga jalan.
+Koleksi motion CSS, demo Premium, komponen antarmuka, repo AI, Pilih AI, tier list, extension, harness, library, vendor, tech stack, hosting, dan video tips. Buka `index.html` langsung tanpa build atau database.
 
 ## Nambah isi
 
 | Bagian | File |
 | --- | --- |
 | Motion CSS | `data/motion.js` |
-| Repo, extension, harness | `data/alat.js` |
+| Premium | `data/premium-1.js` sampai `data/premium-10.js` |
+| Komponen | `data/komponen.js` dan `data/komponen-1.js` sampai `data/komponen-6.js` |
+| Repo | `data/alat.js` dan `data/repo-1.js` sampai `data/repo-4.js` |
+| Panduan pemakaian repo | `data/guna.js` dan `data/guna-1.js` sampai `data/guna-4.js` |
+| Aplikasi yang disebut di README repo | `data/agent.js` |
+| Extension, harness | `data/alat.js` |
+| Pilih AI | `data/pilihan.js` |
 | Tier list | `data/tier.js` |
 | Detail model | `data/model.js` |
 | Benchmark | `data/benchmark.js` |
 | Library | `data/library.js` |
+| Contoh dan demo library | `data/demo.js` dan `data/demo-1.js` sampai `data/demo-3.js` |
 | Vendor | `data/vendor.js` |
+| Tech stack | `data/stack.js` |
+| Hosting dan contoh nyata | `data/hosting.js` dan `data/kasus.js` |
 | Video Instagram | `data/video.js` |
 
 1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
@@ -33,11 +42,23 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 },
 ```
 
-Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI) dan `agent` berisi aplikasi yang didukung. Tabel "Bisa dipakai di mana" dibuat otomatis dari situ.
+Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI). Untuk tabel "Bisa dipakai di mana", isi `AGENT` di `data/agent.js` dengan nama repo persis seperti di katalog dan daftar aplikasi yang disebut di README repo itu.
 
-Tier list adalah potret per tanggal yang tertulis di `PAPAN`. Kalau skornya diperbarui, ganti juga tanggalnya.
+Jalankan `node perbarui.mjs` untuk memperbarui `data/status.js`. Jumlah bintang dan tanggal cek dari file itu juga dipakai untuk membuat tier Repo skill. Tanggal papan Model AI dan Harness ada di `PAPAN`.
 
-Logo ada di folder `logo/` dan dipasang lewat `logo` di `data/tier.js`; wajib untuk model dan harness. Logo model dari [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), logo harness dari [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard). Semua merek milik pemiliknya masing-masing.
+`data/opini.js` berisi jumlah, rangkuman, dan kutipan opini publik beserta tautan sumber. Untuk menambah opini kontributor, buka kartu Repo dan tekan **Tulis opini**, lalu isi nama, nilai, dan opini di GitHub. Gunakan `data/kontributor.js` untuk memasukkan opini yang sudah diperiksa dengan nama repo persis seperti di katalog.
+
+Demo Premium dan Komponen menyertakan kebutuhan, prompt, dan kode yang bisa dicoba langsung. Pilih tingkat `Mudah`, `Sedang`, atau `Sulit`, bungkus HTML dengan `<div class="layar">`, dan pakai satuan `cqh` serta `cqw` untuk ukuran yang mengikuti panggung.
+
+Data Premium, Komponen, dan contoh Library dimuat saat bagiannya dibuka atau saat browser senggang setelah halaman selesai dimuat. Pencarian ikut diperbarui ketika datanya siap. Jika menambah berkas bernomor, perbarui jumlahnya di pemanggilan `berkasData` di `app.js`.
+
+Setiap kebutuhan di Pilih AI memuat tiga rekomendasi. Pakai nama model persis seperti di kategori Model AI pada Tier list.
+
+Pakai nama persis dari katalog untuk kunci `GUNA` dan `DEMO`. Setiap entri `DEMO` menyertakan demo yang memakai versi CDN spesifik atau ilustrasi keluaran. Di `STACK`, nama bagian yang cocok dengan katalog Library atau Vendor otomatis menjadi tautan ke kartunya.
+
+Isi `tempat` dan `paket` di `COCOK_HOSTING` dan `KASUS_HOSTING` dengan nama persis dari `HOSTING` agar keduanya tertaut ke kartu penyedia.
+
+Logo ada di folder `logo/`. Isi `logo` pada entri atau petakan nama entri ke nama berkas di `data/logo.js`. Logo model dari [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), logo harness dari [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard). Semua merek milik pemiliknya masing-masing.
 
 Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
 

@@ -1,18 +1,40 @@
+const statusRepo = typeof STATUS === "undefined" ? {} : STATUS;
+const opiniRepo = typeof OPINI === "undefined" ? {} : OPINI;
+const kontributor = typeof KONTRIBUTOR === "undefined" ? [] : KONTRIBUTOR;
+const logo = typeof LOGO === "undefined" ? {} : LOGO;
+const agentRepo = typeof AGENT === "undefined" ? {} : AGENT;
+const gunaRepo = typeof GUNA === "undefined" ? {} : GUNA;
+const formatTanggal = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" });
+const formatBintang = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 0 });
+const tierRepo = REPO.filter((r) => /skill/i.test(r.jenis) && statusRepo.repo?.[r.nama]?.bintang != null)
+  .map((r) => ({ ...r, bintang: statusRepo.repo[r.nama].bintang }))
+  .sort((a, b) => b.bintang - a.bintang)
+  .map(({ nama, kategori, logo, bintang }) => ({
+    nama, kategori: "Repo skill", logo, catatan: kategori, nilai: formatBintang.format(bintang),
+    tier: bintang >= 200000 ? "S" : bintang >= 100000 ? "A" : bintang >= 50000 ? "B" : "C",
+  }));
+
 const BAGIAN = {
   motion: { label: "Motion", ikon: "M3 17c5 0 5-10 9-10s4 10 9 10", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
+  premium: { label: "Premium", ikon: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z", judul: "Premium", intro: "Animasi ala situs produk besar, lengkap dengan prompt dan kebutuhannya.", berkas: berkasData("premium", 10), ambil: () => PREMIUM, kartu: kartuPremium },
+  komponen: { label: "Komponen", ikon: "M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z", judul: "Komponen", intro: "Komponen antarmuka siap pakai, bisa langsung dicoba dan diedit.", berkas: berkasData("komponen", 6), ambil: () => KOMPONEN, kartu: kartuPremium },
   repo: { label: "Repo", ikon: "M6 8v8M18 10c0 4-6 3-11 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
-  tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: TIER, kartu: kartuTier, susun: papanTier },
+  "pilih-ai": { label: "Pilih AI", ikon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z", judul: "Pilih AI", intro: "AI yang cocok untuk tiap kebutuhan, beserta alasannya.", data: typeof PILIHAN === "undefined" ? [] : PILIHAN, kartu: kartuPilihan, awal: catatanPilihan },
+  tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: [...TIER, ...tierRepo], kartu: kartuTier, susun: papanTier },
   extension: { label: "Extension", ikon: "M4 4h6v6H4zM4 14h6v6H4zM14 14h6v6h-6zM17 4v6M14 7h6", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
   harness: { label: "Harness", ikon: "M3 5h18v14H3zM7 10l3 2-3 2M13 14h4", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
-  library: { label: "Library", ikon: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", data: LIBRARY, kartu: kartuAlat },
+  library: { label: "Library", ikon: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", berkas: berkasData("demo", 3), ambil: () => LIBRARY, kartu: kartuAlat },
   vendor: { label: "Vendor", ikon: "M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1.5A3.3 3.3 0 0 1 17 18z", judul: "Vendor", intro: "Penyedia model AI, API, hosting, dan database.", data: VENDOR, kartu: kartuAlat },
+  stack: { label: "Tech stack", ikon: "M4 17h16v3H4zM6 11h12v3H6zM8 5h8v3H8z", judul: "Tech stack", intro: "Kombinasi library dan vendor yang saling cocok, per kebutuhan.", data: typeof STACK === "undefined" ? [] : STACK, kartu: kartuStack },
+  hosting: { label: "Hosting", ikon: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01", judul: "Hosting", intro: "Tempat dan paket hosting yang pas untuk tiap tech stack.", data: typeof HOSTING === "undefined" ? [] : HOSTING, kartu: kartuHosting, awal: awalHosting },
   video: { label: "Video", ikon: "M3 5h18v14H3zM10 9l5 3-5 3z", judul: "Video tips", intro: "Tutorial dari Instagram, dengan catatan singkat.", data: VIDEO, kartu: kartuVideo },
 };
 
 const $ = (id) => document.getElementById(id);
 let aktif;
 let kategori = "";
-let gerak = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const gerakTerbatas = matchMedia("(prefers-reduced-motion: reduce)");
+let gerak = !gerakTerbatas.matches;
 
 function el(tag, props = {}, ...anak) {
   const node = Object.assign(document.createElement(tag), props);
@@ -59,21 +81,46 @@ function kecepatan() {
   return Number(document.querySelector("input[name=kecepatan]:checked")?.value || 1);
 }
 
-function terapkanKecepatan(panggung) {
-  const animasi = panggung.shadowRoot?.getAnimations?.({ subtree: true }) || panggung.getAnimations?.({ subtree: true }) || [];
-  for (const animasiItem of animasi) animasiItem.playbackRate = kecepatan();
+function animasiPanggung(panggung) {
+  return new Set([
+    ...panggung.getAnimations({ subtree: true }),
+    ...Array.from(panggung.shadowRoot.children).flatMap((node) => node.getAnimations({ subtree: true })),
+  ]);
 }
 
-function putar(panggung) {
-  const { html, css } = panggung.entri;
-  const gaya = el("style", { textContent: `*{box-sizing:border-box}${css}` });
+function terapkanKecepatan(panggung) {
+  for (const animasi of animasiPanggung(panggung)) {
+    if (animasi.timeline === document.timeline) animasi.playbackRate = kecepatan();
+  }
+}
+
+function putar(panggung, jalankan = gerak) {
+  const { nama, html, css, js } = panggung.entri;
+  const premium = panggung.classList.contains("panggung-premium");
+  const dasar = premium ? ":host{display:block}.layar{overscroll-behavior:contain}" : "";
+  const gaya = el("style", { textContent: `${dasar}*{box-sizing:border-box}${css}` });
   const isi = el("template", { innerHTML: html });
   panggung.shadowRoot.replaceChildren(gaya, isi.content.cloneNode(true));
+  if (js) {
+    try {
+      new Function("akar", js)(panggung.shadowRoot);
+    } catch (galat) {
+      console.error(`Demo Premium ${nama} gagal dijalankan`, galat);
+    }
+  }
   terapkanKecepatan(panggung);
+  if (premium && !jalankan) diamkan(panggung);
 }
 
 function diamkan(panggung) {
-  panggung.shadowRoot.append(el("style", { textContent: "*,*::before,*::after{animation:none!important}" }));
+  const premium = panggung.classList.contains("panggung-premium");
+  const tambahan = premium ? ";transition:none!important" : "";
+  panggung.shadowRoot.append(el("style", { textContent: `*,*::before,*::after{animation:none!important${tambahan}}` }));
+  if (premium) {
+    for (const animasi of animasiPanggung(panggung)) {
+      if (animasi.timeline === document.timeline) animasi.pause();
+    }
+  }
 }
 
 const pengamat = new IntersectionObserver((daftar) => {
@@ -104,6 +151,18 @@ function kartuMotion(m) {
     };
     aksi.append(ulang);
   }
+  return el("article", { className: "motion" },
+    panggung,
+    el("h2", { textContent: m.nama }),
+    el("p", { textContent: m.catatan }),
+    aksi,
+    el("details", {}, el("summary", { textContent: "Lihat kode" }), el("p", { className: "petunjuk-kode", textContent: "Ubah kodenya, contoh di atas ikut berubah." }), editorCSS(m, panggung, () => {
+      putar(panggung);
+      if (!gerak) diamkan(panggung);
+    }), blokKode("HTML", m.html)));
+}
+
+function editorCSS(m, panggung, perbaruiDemo) {
   const kode = el("code", {
     contentEditable: "plaintext-only",
     spellcheck: false,
@@ -121,10 +180,7 @@ function kartuMotion(m) {
     panggung.entri.css = kode.textContent;
     kembalikan.hidden = panggung.entri.css === m.css;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      putar(panggung);
-      if (!gerak) diamkan(panggung);
-    }, 200);
+    timer = setTimeout(perbaruiDemo, 200);
   };
   kode.oninput = perbaruiKode;
   salin.onclick = async () => {
@@ -139,12 +195,132 @@ function kartuMotion(m) {
     kode.textContent = m.css;
     perbaruiKode();
   };
-  return el("article", { className: "motion" },
-    panggung,
+  return el("div", { className: "kode kode-edit" }, el("div", { className: "kode-atas" }, salin, kembalikan, status), el("pre", {}, kode));
+}
+
+const premiumPenuh = $("premium-penuh");
+const isiPremium = $("isi-premium");
+isiPremium.attachShadow({ mode: "open" });
+const premiumTerlihat = new Set();
+let gulirPremium;
+
+function hentikanGulir() {
+  if (!gulirPremium) return;
+  cancelAnimationFrame(gulirPremium.bingkai);
+  gulirPremium.kendali.abort();
+  gulirPremium.panggung.tombolPutar.textContent = "Putar otomatis";
+  gulirPremium = undefined;
+}
+
+function putarGulir(panggung) {
+  hentikanGulir();
+  if (!panggung.shadowRoot.firstChild) putar(panggung);
+  const layar = panggung.shadowRoot.querySelector(".layar");
+  if (!layar) return;
+  const akhir = layar.scrollHeight - layar.clientHeight;
+  if (akhir <= 0) return;
+  const kendali = new AbortController();
+  const mulai = performance.now();
+  panggung.pernahPutar = true;
+  panggung.tombolPutar.textContent = "Hentikan putar otomatis";
+  gulirPremium = { panggung, kendali, bingkai: 0 };
+  const aturGulir = (top) => layar.scrollTo({ top, behavior: "instant" });
+  aturGulir(0);
+  for (const acara of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    layar.addEventListener(acara, hentikanGulir, { signal: kendali.signal, passive: true });
+  }
+  const langkah = (waktu) => {
+    const bagian = Math.min((waktu - mulai) / 6000, 1);
+    aturGulir(akhir * bagian);
+    gulirPremium.bingkai = requestAnimationFrame(bagian < 1 ? langkah : () => {
+      aturGulir(0);
+      hentikanGulir();
+      lanjutOtomatis();
+    });
+  };
+  gulirPremium.bingkai = requestAnimationFrame(langkah);
+}
+
+function lanjutOtomatis() {
+  if (!gerak || gerakTerbatas.matches || gulirPremium || premiumPenuh.open) return;
+  for (const panggung of premiumTerlihat) {
+    if (panggung.pernahPutar || panggung.closest("[hidden]")) continue;
+    putarGulir(panggung);
+    if (gulirPremium) break;
+  }
+}
+
+const dekatPremium = new IntersectionObserver((daftar) => {
+  for (const { isIntersecting, target } of daftar) {
+    if (isIntersecting) {
+      if (!target.shadowRoot.firstChild) putar(target);
+    } else {
+      if (gulirPremium?.panggung === target) hentikanGulir();
+      clearTimeout(target.timerPutar);
+      target.shadowRoot.replaceChildren();
+    }
+  }
+}, { rootMargin: "200px" });
+
+const lihatPremium = new IntersectionObserver((daftar) => {
+  for (const { isIntersecting, intersectionRatio, target } of daftar) {
+    if (isIntersecting && intersectionRatio >= 0.4) premiumTerlihat.add(target);
+    else {
+      premiumTerlihat.delete(target);
+      if (gulirPremium?.panggung === target) hentikanGulir();
+    }
+  }
+  lanjutOtomatis();
+}, { threshold: 0.4 });
+
+$("tutup-premium").onclick = () => premiumPenuh.close();
+premiumPenuh.addEventListener("close", () => {
+  isiPremium.shadowRoot.replaceChildren();
+  isiPremium.entri = undefined;
+  document.body.classList.remove("dialog-buka");
+  lanjutOtomatis();
+});
+
+function kartuPremium(m) {
+  const panggung = el("div", { className: "panggung-premium", entri: { ...m } });
+  panggung.attachShadow({ mode: "open" });
+  const ulang = el("button", { type: "button", className: "tombol", textContent: m.gulung ? "Putar otomatis" : "Putar lagi" });
+  panggung.tombolPutar = ulang;
+  ulang.onclick = () => {
+    if (m.gulung) {
+      if (gulirPremium?.panggung === panggung) hentikanGulir();
+      else putarGulir(panggung);
+    } else {
+      clearTimeout(panggung.timerPutar);
+      putar(panggung, true);
+      if (!gerak) panggung.timerPutar = setTimeout(() => gerak || diamkan(panggung), 4000);
+    }
+  };
+  const penuh = el("button", { type: "button", className: "tombol", textContent: "Layar penuh" });
+  penuh.setAttribute("aria-haspopup", "dialog");
+  penuh.onclick = () => {
+    hentikanGulir();
+    isiPremium.entri = panggung.entri;
+    premiumPenuh.setAttribute("aria-label", m.nama);
+    premiumPenuh.showModal();
+    document.body.classList.add("dialog-buka");
+    putar(isiPremium);
+  };
+  dekatPremium.observe(panggung);
+  if (m.gulung) lihatPremium.observe(panggung);
+  return el("article", { className: "motion premium" }, panggung,
     el("h2", { textContent: m.nama }),
     el("p", { textContent: m.catatan }),
-    aksi,
-    el("details", {}, el("summary", { textContent: "Lihat kode" }), el("p", { className: "petunjuk-kode", textContent: "Ubah kodenya, contoh di atas ikut berubah." }), el("div", { className: "kode kode-edit" }, el("div", { className: "kode-atas" }, salin, kembalikan, status), el("pre", {}, kode)), blokKode("HTML", m.html)));
+    el("small", { textContent: m.tingkat }),
+    el("div", { className: "aksi" }, ulang, penuh, ...(m.gulung ? [el("small", { textContent: "Gulir di dalam kotak" })] : [])),
+    el("details", {}, el("summary", { textContent: "Yang dibutuhkan" }), el("ul", {}, ...m.butuh.map((teks) => el("li", { textContent: teks })))),
+    el("details", { className: "prompt-premium" }, el("summary", { textContent: "Prompt" }), blokKode("prompt", m.prompt)),
+    el("details", {}, el("summary", { textContent: "Lihat kode" }),
+      el("p", { className: "petunjuk-kode", textContent: "Di halaman asli, ganti cqh menjadi svh dan cqw menjadi vw, lalu pindahkan scroll dari .layar ke halaman." }),
+      editorCSS(m, panggung, () => {
+        if (gulirPremium?.panggung === panggung) hentikanGulir();
+        if (panggung.shadowRoot.firstChild) putar(panggung);
+      }), blokKode("HTML", m.html), ...(m.js ? [blokKode("JS", m.js)] : [])));
 }
 
 function penjelasanRepo() {
@@ -162,20 +338,76 @@ function penjelasanRepo() {
 }
 
 function kecocokan(a) {
-  const lewat = (...nama) => {
-    const ada = nama.filter((n) => a.agent?.includes(n));
-    return ada.length ? `Bisa, lewat ${ada.join(" atau ")}` : "Tidak disebut di README-nya";
-  };
-  const api = lewat("Claude Code", "OpenCode");
-  const baris = a.agent ? [
-    ["Claude", lewat("Claude Code")],
-    ["ChatGPT", lewat("Codex")],
-    ["Gemini", lewat("Gemini CLI", "Antigravity")],
-    ["DeepSeek", `${api}, pakai API key`],
-    ["GLM", `${api}, pakai API key`],
-  ] : [];
-  baris.push(["Chat di web", a.web ?? "Tidak bisa langsung"]);
-  return el("dl", { className: "cocok" }, ...baris.flatMap(([nama, isi]) => [el("dt", { textContent: nama }), el("dd", { textContent: isi })]));
+  const aplikasi = Object.hasOwn(agentRepo, a.nama) ? agentRepo[a.nama] : [];
+  const tidakDisebut = "Tidak disebut di README-nya";
+  const model = [
+    ["Claude", "claude.svg", "Claude Code"],
+    ["ChatGPT", "openai.svg", "Codex"],
+    ["Gemini", "gemini.svg", "Gemini CLI", "Antigravity"],
+    ["Grok", "grok.svg", "Grok Build", "OpenCode"],
+    ["DeepSeek", "deepseek.svg", "OpenCode", "Claude Code"],
+    ["GLM", "zai.svg", "ZCode", "OpenCode", "Claude Code"],
+    ["Kimi", "kimi.svg", "Kimi Code", "OpenCode", "Claude Code"],
+    ["Qwen", "qwen.svg", "Qwen Code", "OpenCode", "Claude Code"],
+    ["MiniMax", "minimax.svg", "MiniMax Code", "OpenCode", "Claude Code"],
+    ["Mistral", "mistral.svg", "Mistral Vibe", "OpenCode"],
+    ["Muse", "meta.svg", "OpenCode"],
+    ["Model lokal lewat Ollama", "x-ollama.svg", "OpenCode"],
+  ];
+  const baris = (nama, logoModel, bisa, isi) => [
+    el("dt", {}, logoModel, nama),
+    el("dd", { className: bisa ? "cocok-ya" : "" }, ikon(bisa ? "M5 12l4 4L19 6" : "M5 12h14"), isi),
+  ];
+  const web = a.web ?? "Tidak bisa langsung";
+  return [
+    el("dl", { className: "cocok" }, ...model.flatMap(([nama, berkas, ...lewat]) => {
+      const ada = lewat.filter((app) => aplikasi.includes(app)).slice(0, nama === "Grok" ? 1 : 2);
+      const apiKey = ada.length && !["Claude", "Model lokal lewat Ollama"].includes(nama)
+        && ada.every((app) => ["OpenCode", "Claude Code"].includes(app));
+      const syarat = apiKey ? ", pakai API key" : berkas === "x-ollama.svg" ? " (pakai model lokal)" : "";
+      const awalan = nama === "Grok" && ada[0] === "OpenCode" ? "lewat " : "Bisa, lewat ";
+      return baris(nama, el("img", { src: `logo/${berkas}`, width: 20, height: 20, alt: "", loading: "lazy" }),
+        ada.length > 0, ada.length ? `${awalan}${ada.join(" atau ")}${syarat}` : tidakDisebut);
+    }), ...baris("Chat di web", ikon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a16 16 0 0 0 0 18 16 16 0 0 0 0-18z"),
+      /^bisa\b/i.test(web.trim()), web)),
+    el("h3", { textContent: "Aplikasi yang disebut di README" }),
+    aplikasi.length ? el("ul", { className: "label-aplikasi" }, ...aplikasi.map((nama) => el("li", { textContent: nama })))
+      : el("p", { className: "catatan-aplikasi", textContent: /skill/i.test(a.jenis)
+        ? "README tidak menyebut aplikasi. Skill berformat SKILL.md umumnya bisa dipasang lewat npx skills add."
+        : tidakDisebut }),
+  ];
+}
+
+function ubinLogo(t) {
+  const berkas = t.logo ?? (Object.hasOwn(logo, t.nama) ? logo[t.nama] : undefined);
+  return el("span", { className: berkas ? "logo" : "logo logo-huruf", ariaHidden: "true" },
+    berkas ? el("img", { src: `logo/${encodeURIComponent(berkas)}`, alt: "", loading: "lazy" }) : [...t.nama][0].toUpperCase());
+}
+
+function catatanPilihan() {
+  return el("p", { className: "catatan-pilihan", textContent: "Berdasarkan skor per 23-24 Desember 2026. Model terbaik berubah cepat, jadi anggap ini titik awal." });
+}
+
+function kartuPilihan(p) {
+  const model = daftarModel();
+  const pilihan = p.pilihan.map((saran) => ({ ...saran, tier: model.find((t) => t.nama === saran.model) }));
+  return el("details", { className: "baris pilih-kartu" },
+    el("summary", {}, el("h2", { textContent: p.nama }),
+      el("div", { className: "pilih-logo" }, ...pilihan.map(({ tier, model }) => ubinLogo(tier ?? { nama: model }))),
+      el("p", { textContent: p.cocok })),
+    el("div", { className: "isi-alat pilih-isi" },
+      el("h3", { textContent: "Rekomendasi" }),
+      el("ul", { className: "pilih-rekomendasi" }, ...pilihan.map(({ tier, model, peran, alasan }) => {
+        const nama = tier ? el("button", { type: "button", className: "model-buka", textContent: model, onclick: () => bukaDetail(tier) }) : model;
+        if (tier) nama.setAttribute("aria-haspopup", "dialog");
+        return el("li", { className: "kotak" }, ubinLogo(tier ?? { nama: model }), el("strong", {}, nama),
+          el("span", { className: "pilih-peran", textContent: peran }), el("p", { textContent: alasan }));
+      })),
+      el("h3", { textContent: "Dasar penilaian" }), el("p", { textContent: p.dasar }),
+      el("h3", { textContent: "Tips" }), el("p", { textContent: p.tips }),
+      ...(p.awas?.trim() ? [el("p", { className: "pilih-awas" }, ikon("M12 3l10 18H2zM12 9v4m0 4h.01"), p.awas)] : []),
+      el("h3", { textContent: "Sumber" }),
+      el("ul", {}, ...p.sumber.map(({ nama, url }) => el("li", {}, tautan(url, nama))))));
 }
 
 function kartuTier(t) {
@@ -185,14 +417,19 @@ function kartuTier(t) {
     nama.setAttribute("aria-haspopup", "dialog");
   }
   return el("li", { className: "kotak" },
-    ...(t.logo ? [el("span", { className: "logo" }, el("img", { src: `logo/${t.logo}`, alt: "", loading: "lazy", width: 20, height: 20 }))] : []),
+    ubinLogo(t),
     el("strong", {}, nama),
     el("span", { className: "nilai", textContent: t.nilai }),
     ...(t.catatan ? [el("small", { textContent: t.catatan })] : []));
 }
 
 function papanTier(item) {
-  return Object.entries(PAPAN).map(([kategori, papan]) => {
+  const papanRepo = {
+    penjelasan: `Diurutkan dari jumlah bintang GitHub per ${tanggal(statusRepo.tanggal)}. Ini mengukur popularitas, bukan kualitas. S mulai 200 ribu, A mulai 100 ribu, B mulai 50 ribu, sisanya C.`,
+    sumber: "#repo",
+    namaSumber: "Penjelasan tiap repo ada di bagian Repo",
+  };
+  return Object.entries({ ...PAPAN, "Repo skill": papanRepo }).map(([kategori, papan]) => {
     const sumber = papan.sumber.startsWith("#") ? el("a", { href: papan.sumber, textContent: papan.namaSumber }) : tautan(papan.sumber, papan.namaSumber);
     return el("section", { className: "papan" },
       el("h2", { textContent: kategori }),
@@ -271,7 +508,7 @@ function bukaDetail(t) {
     const desimal = (t.nilai.split(",")[1] || "").length;
     const mulai = performance.now();
     const hitung = (waktu) => {
-      const kemajuan = Math.min(1, (waktu - mulai) / 600);
+      const kemajuan = Math.min(1, Math.max(0, waktu - mulai) / 600);
       angkaIndeks.textContent = (nilai * kemajuan).toLocaleString("id-ID", { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
       if (kemajuan < 1) requestAnimationFrame(hitung);
       else angkaIndeks.textContent = t.nilai;
@@ -286,9 +523,245 @@ $("tutup-detail").onclick = () => detail.close();
 detail.addEventListener("close", () => document.body.classList.remove("dialog-buka"));
 detail.addEventListener("click", (e) => { if (e.target === detail) detail.close(); });
 
-function kartuAlat(a) {
+function pasangDrawer(drawer, kepala, tutup) {
+  const ponsel = matchMedia("(max-width: 760px)");
+  const pegangan = drawer.querySelector(".pegangan");
+  let tinggiAwal, sentuh, animasi, abaikanKlik;
+
+  function ukuran(penuh) {
+    drawer.classList.toggle("drawer-penuh", penuh);
+    pegangan.setAttribute("aria-label", penuh ? "Perkecil" : "Perbesar");
+    pegangan.setAttribute("aria-expanded", String(penuh));
+  }
+
+  function bersihkanGerak() {
+    animasi?.cancel();
+    animasi = undefined;
+    drawer.classList.remove("drawer-gerak");
+    for (const properti of ["height", "transform", "border-radius"]) drawer.style.removeProperty(properti);
+  }
+
+  function posisi() {
+    const gaya = getComputedStyle(drawer);
+    return { height: gaya.height, transform: gaya.transform, borderRadius: gaya.borderRadius };
+  }
+
+  function selesaikan(penuh, menutup = false) {
+    tinggiAwal ??= drawer.offsetHeight;
+    const asal = posisi();
+    bersihkanGerak();
+    ukuran(penuh);
+    const akhir = posisi();
+    if (!penuh) tinggiAwal = drawer.offsetHeight;
+    if (menutup) akhir.transform = "translateY(100%)";
+    const selesai = () => {
+      bersihkanGerak();
+      if (menutup) {
+        drawer.classList.add("drawer-tutup-geser");
+        tutup();
+      }
+    };
+    if (gerakTerbatas.matches) selesai();
+    else {
+      drawer.classList.add("drawer-gerak");
+      animasi = drawer.animate([asal, akhir], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+      animasi.onfinish = selesai;
+    }
+  }
+
+  function reset() {
+    sentuh = tinggiAwal = abaikanKlik = undefined;
+    bersihkanGerak();
+    ukuran(false);
+  }
+
+  drawer.addEventListener("beforetoggle", ({ newState }) => {
+    if (newState === "open") {
+      reset();
+      drawer.classList.remove("drawer-tutup-geser");
+    } else if (!drawer.classList.contains("drawer-tutup-geser")) {
+      sentuh = undefined;
+      bersihkanGerak();
+    }
+  });
+  ponsel.addEventListener("change", reset);
+  pegangan.onclick = (e) => {
+    if (ponsel.matches && !(e.detail && abaikanKlik)) selesaikan(!drawer.classList.contains("drawer-penuh"));
+  };
+  drawer.addEventListener("pointerdown", (e) => {
+    if (!ponsel.matches || !e.isPrimary || e.button !== 0 || sentuh) return;
+    const zona = e.target.closest(`.pegangan, ${kepala}`);
+    if (!zona || (zona !== pegangan && e.target.closest("button, a"))) return;
+    abaikanKlik = false;
+    const penuh = drawer.classList.contains("drawer-penuh");
+    if (!penuh && !animasi) tinggiAwal = drawer.offsetHeight;
+    const gaya = getComputedStyle(drawer);
+    const geser = gaya.transform === "none" ? 0 : new DOMMatrixReadOnly(gaya.transform).m42;
+    sentuh = {
+      id: e.pointerId, penuh, y: e.clientY, tinggi: drawer.getBoundingClientRect().height, geser,
+      terakhir: e.clientY, waktu: e.timeStamp, laju: 0, bergerak: false,
+    };
+    zona.setPointerCapture(e.pointerId);
+  });
+  drawer.addEventListener("pointermove", (e) => {
+    if (sentuh?.id !== e.pointerId) return;
+    const delta = e.clientY - sentuh.y;
+    if (!sentuh.bergerak && Math.abs(delta) < 5) return;
+    if (!sentuh.bergerak) {
+      sentuh.bergerak = abaikanKlik = true;
+      bersihkanGerak();
+      drawer.classList.add("drawer-gerak");
+    }
+    const tarik = sentuh.tinggi - sentuh.geser - delta;
+    const tinggi = Math.max(tinggiAwal, Math.min(innerHeight, tarik));
+    const geser = sentuh.penuh ? 0 : Math.max(0, tinggiAwal - tarik);
+    const sudut = (innerHeight - tinggi) / Math.max(1, innerHeight - tinggiAwal) * 16;
+    drawer.style.height = `${tinggi}px`;
+    drawer.style.transform = `translateY(${geser}px)`;
+    drawer.style.borderRadius = `${sudut}px ${sudut}px 0 0`;
+    if (e.clientY !== sentuh.terakhir) {
+      sentuh.laju = (e.clientY - sentuh.terakhir) / Math.max(1, e.timeStamp - sentuh.waktu);
+      sentuh.terakhir = e.clientY;
+      sentuh.waktu = e.timeStamp;
+    }
+  });
+  function lepas(e) {
+    if (sentuh?.id !== e.pointerId) return;
+    const { penuh, y, bergerak, laju, waktu } = sentuh;
+    sentuh = undefined;
+    if (!bergerak) return;
+    const delta = e.clientY - y;
+    const cepat = e.timeStamp - waktu < 100 && Math.abs(delta) > 12 && Math.abs(laju) > .5 && delta * laju > 0;
+    if (e.type !== "pointerup") selesaikan(penuh);
+    else if (penuh) selesaikan(!(delta > 40 || (delta > 0 && cepat)));
+    else if (delta < -40 || (delta < 0 && cepat)) selesaikan(true);
+    else selesaikan(false, delta > tinggiAwal * .25 || (delta > 0 && cepat));
+  }
+  for (const acara of ["pointerup", "pointercancel", "lostpointercapture"]) drawer.addEventListener(acara, lepas);
+}
+
+pasangDrawer(detail, ".detail-kepala", () => detail.close());
+pasangDrawer($("panel"), "#judul-panel", () => $("panel").hidePopover());
+
+function tanggal(teks) {
+  const waktu = Date.parse(teks);
+  return Number.isFinite(waktu) ? formatTanggal.format(waktu) : "Belum ada data";
+}
+
+function ringkasRepo(status, hitung) {
+  const hari = (teks) => Math.floor(Date.parse(teks) / 86400000);
+  const umur = hari(statusRepo.tanggal) - hari(status?.diperbarui);
+  let label = "Status belum tercatat";
+  let warna = "";
+  if (status?.arsip) [label, warna] = ["Diarsipkan", "merah"];
+  else if (umur <= 30) [label, warna] = ["Aktif", "hijau"];
+  else if (umur <= 180) [label, warna] = ["Jarang diperbarui", "kuning"];
+  else if (umur > 180) [label, warna] = ["Lama tidak diperbarui", "merah"];
+  const total = hitung?.reduce((jumlah, n) => jumlah + n, 0);
+  const opini = total == null ? "Opini belum terhitung" : total < 20 ? `${angka(total)} opini, masih sedikit` : `${Math.round(hitung[0] / total * 100)}% positif dari ${angka(total)} opini`;
+  return el("div", { className: "ringkas-repo" },
+    el("span", {}, ikon("M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"), status?.bintang == null ? "Bintang belum tercatat" : formatBintang.format(status.bintang)),
+    el("span", { className: `status-repo ${warna}`, textContent: label }), opini);
+}
+
+function opiniPublik(opini = {}) {
+  const isi = el("section", { className: "opini-repo" }, el("h3", { textContent: "Opini publik" }));
+  const label = [["positif", "Positif"], ["biasa", "Biasa saja"], ["negatif", "Negatif"]];
+  if (opini.hitung) {
+    const batang = el("div", { className: "batang-opini", ariaHidden: "true" },
+      ...opini.hitung.map((n) => el("span", { style: `flex-grow: ${n}` })));
+    const legenda = opini.hitung.map((n, i) => `${angka(n)} ${label[i][1].toLowerCase()}`).join(", ");
+    isi.append(batang, el("p", { textContent: legenda }));
+  }
+  for (const [kunci, judul] of [["dipuji", "Sering dipuji"], ["dikeluhkan", "Sering dikeluhkan"]]) {
+    const teks = Array.isArray(opini[kunci]) ? opini[kunci].join(", ") : opini[kunci];
+    if (teks?.trim()) isi.append(el("p", {}, el("strong", { textContent: `${judul}: ` }), teks));
+  }
+  for (const [kunci, judul] of label) {
+    if (!opini[kunci]?.length) continue;
+    isi.append(el("h4", { textContent: judul }), el("ul", {}, ...opini[kunci].map(({ teks, url }) =>
+      el("li", {}, `${teks} `, tautan(url, "Sumber")))));
+  }
+  if (opini.sumber) isi.append(el("small", {}, tautan(opini.sumber, "Dihitung dari Reddit dan Hacker News oleh SI Plugins")));
+  if (isi.children.length === 1) isi.append(el("p", { textContent: "Belum ada opini publik yang bisa dicek." }));
+  return isi;
+}
+
+function rincianRepo(nama, status) {
+  const daftarStatus = [["Bintang", angka(status?.bintang, 0)]];
+  if (status?.diperbarui) daftarStatus.push(["Terakhir diperbarui", tanggal(status.diperbarui)]);
+  if (status?.rilis) daftarStatus.push(["Rilis terakhir", tanggal(status.rilis)]);
+  daftarStatus.push(["Lisensi", status?.lisensi ?? (status ? "Tidak standar, cek repo" : "Belum ada data")]);
+  const daftarOpini = kontributor.filter((k) => k.repo === nama);
+  const url = new URL("https://github.com/azazeldx/perpustakaan-ai/issues/new");
+  url.searchParams.set("title", `Opini: ${nama}`);
+  url.searchParams.set("body", "Nama: \nNilai (Positif / Biasa saja / Negatif): \nOpini: \n");
+  const tulis = tautan(url.href, "Tulis opini");
+  tulis.className = "tombol tulis-opini";
+  return [
+    el("section", { className: "opini-repo" }, el("h3", { textContent: "Status repo" }),
+      el("dl", {}, ...daftarStatus.flatMap(([label, nilai]) => barisDetail(label, nilai))),
+      ...(status && statusRepo.tanggal ? [el("small", { textContent: `Dicek ${tanggal(statusRepo.tanggal)}` })] : [])),
+    opiniPublik(opiniRepo[nama]),
+    el("section", { className: "opini-repo" }, el("h3", { textContent: "Opini kontributor" }),
+      daftarOpini.length ? el("ul", {}, ...daftarOpini.map((k) => el("li", {},
+        el("strong", { textContent: k.nama }), ` · ${k.nilai} · ${tanggal(k.tanggal)}`, el("p", { textContent: k.teks }))))
+        : el("p", { textContent: "Belum ada opini. Jadilah yang pertama." }), tulis),
+  ];
+}
+
+function daftarContoh(contoh) {
+  return el("ul", {}, ...contoh.map((teks) => el("li", { textContent: teks })));
+}
+
+function rincianDemo(nama, d, kartu) {
+  const hasil = el("div", { className: "hasil-demo" });
+  if (d.demo) {
+    const muat = el("button", { type: "button", className: "tombol", textContent: "Coba langsung" });
+    const panggung = el("div");
+    muat.onclick = () => {
+      const bingkai = el("iframe", { title: `Demo ${nama}` });
+      bingkai.setAttribute("sandbox", "allow-scripts");
+      bingkai.srcdoc = d.demo;
+      panggung.replaceChildren(bingkai);
+      muat.textContent = "Muat ulang";
+    };
+    kartu.addEventListener("toggle", () => {
+      if (kartu.open) return;
+      panggung.replaceChildren();
+      muat.textContent = "Coba langsung";
+    });
+    hasil.append(muat, el("small", { textContent: "Memuat library asli dari CDN, butuh internet." }), panggung);
+  } else {
+    hasil.append(el("strong", { textContent: "Contoh keluaran" }),
+      el("small", { textContent: "Ilustrasi, bukan hasil sungguhan." }),
+      el("pre", { className: "keluaran-demo", textContent: d.keluaran, tabIndex: 0 }));
+  }
+  return el("section", { className: "tambahan-alat" },
+    el("h3", { textContent: "Cocok untuk" }), el("p", { textContent: d.cocok }),
+    daftarContoh(d.contoh),
+    el("dl", {}, ...barisDetail("Kurang cocok kalau", d.kurang)),
+    el("h3", { textContent: "Hasilnya" }), hasil, blokKode("kode", d.kode));
+}
+
+function kartuAlat(a, bagian) {
+  const repo = bagian === "repo";
+  const kartu = el("details", { className: repo ? "baris baris-repo" : "baris" });
   const isi = el("div", { className: "isi-alat" });
-  if (a.jenis) isi.append(el("h3", { textContent: "Bisa dipakai di mana" }), kecocokan(a));
+  const status = repo ? statusRepo.repo?.[a.nama] : undefined;
+  if (repo) {
+    if (Object.hasOwn(gunaRepo, a.nama)) {
+      const g = gunaRepo[a.nama];
+      isi.append(el("section", { className: "tambahan-alat" },
+        el("h3", { textContent: "Kenapa pakai ini" }), el("p", { textContent: g.alasan }),
+        el("h3", { textContent: "Contoh pemakaian" }), daftarContoh(g.contoh),
+        el("dl", {}, ...barisDetail("Tidak perlu kalau", g.lewati))));
+    }
+    isi.append(...rincianRepo(a.nama, status), el("h3", { textContent: "Bisa dipakai di mana" }), ...kecocokan(a));
+  }
+  if (bagian === "library" && Object.hasOwn(DEMO, a.nama)) {
+    isi.append(rincianDemo(a.nama, DEMO[a.nama], kartu));
+  }
   if (a.baseUrl) isi.append(el("h3", { textContent: "Base URL" }), blokKode("alamat", a.baseUrl));
   if (a.pasang) isi.append(el("h3", { textContent: a.pasangWindows ? "Pasang di macOS / Linux" : "Pasang" }), blokKode("perintah", a.pasang));
   if (a.pasangWindows) isi.append(el("h3", { textContent: "Pasang di Windows (PowerShell)" }), blokKode("perintah Windows", a.pasangWindows));
@@ -296,12 +769,85 @@ function kartuAlat(a) {
     el("h3", { textContent: "Cara pakai" }),
     el("ol", {}, ...a.pakai.map((langkah) => el("li", { textContent: langkah }))),
     tautan(a.url, `Buka halaman ${a.nama}`));
-  return el("details", { className: "baris" },
+  kartu.append(
     el("summary", {},
-      el("h2", { textContent: a.nama }),
+      el("h2", { className: "judul-alat" }, ubinLogo(a), el("span", { textContent: a.nama })),
       el("span", { className: "kategori", textContent: a.jenis ? `${a.kategori}, ${a.jenis}` : a.kategori }),
-      el("p", { textContent: a.fungsi })),
+      el("p", { textContent: a.fungsi }),
+      ...(repo ? [ringkasRepo(status, opiniRepo[a.nama]?.hitung)] : [])),
     isi);
+  return kartu;
+}
+
+function kartuStack(s) {
+  const namaBerlogo = s.bagian.filter(({ nama }) => Object.hasOwn(logo, nama) && logo[nama]).slice(0, 6);
+  const daftar = el("ul", { className: "bagian-stack" }, ...s.bagian.map(({ nama, peran, alasan }) => {
+    const tujuan = LIBRARY.some((a) => a.nama === nama) ? "library"
+      : VENDOR.some((a) => a.nama === nama) ? "vendor" : "";
+    const judul = tujuan ? el("a", { href: `#${tujuan}//${encodeURIComponent(nama)}`, textContent: nama }) : nama;
+    return el("li", {}, ubinLogo({ nama }), el("div", {},
+      el("small", { textContent: peran }), el("strong", {}, judul), el("p", { textContent: alasan })));
+  }));
+  return el("details", { className: "baris stack" },
+    el("summary", {}, el("h2", { textContent: s.nama }), el("span", { className: "kategori", textContent: s.kategori }),
+      el("p", { textContent: s.cocok }),
+      ...(namaBerlogo.length ? [el("div", { className: "logo-stack" }, ...namaBerlogo.map(({ nama }) => ubinLogo({ nama })))] : [])),
+    el("div", { className: "isi-alat pilih-isi" },
+      el("p", { textContent: s.alasan }),
+      el("h3", { textContent: "Susunannya" }), daftar,
+      el("h3", { textContent: "Mulai" }), blokKode("langkah", s.mulai),
+      el("dl", {}, ...barisDetail("Jangan dipakai kalau", s.hindari), ...barisDetail("Kalau sudah ramai", s.naik))));
+}
+
+function tautanHosting(tempat, paket) {
+  const teks = `${tempat}, ${paket}`;
+  if (!BAGIAN.hosting.data.some((h) => h.nama === tempat)) return teks;
+  return el("a", { href: `#hosting//${encodeURIComponent(tempat)}`, textContent: teks, onclick: (e) => {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && location.hash === e.currentTarget.hash) buka();
+  } });
+}
+
+function labelStack(stack) {
+  return el("ul", { className: "label-aplikasi" }, ...stack.map((textContent) => el("li", { textContent })));
+}
+
+function awalHosting() {
+  const awal = document.createDocumentFragment();
+  if (typeof COCOK_HOSTING !== "undefined" && COCOK_HOSTING.length) {
+    awal.append(el("details", { className: "baris", open: true },
+      el("summary", {}, el("h2", { textContent: "Mulai dari kebutuhanmu" })),
+      el("div", { className: "isi-alat" },
+        el("ul", { className: "kotak-hosting" }, ...COCOK_HOSTING.map((h) => el("li", { className: "kotak" },
+          el("strong", { textContent: h.kebutuhan }), el("p", { textContent: h.stack }),
+          el("p", {}, tautanHosting(h.tempat, h.paket)), el("p", { textContent: h.biaya }),
+          el("p", { textContent: h.alasan })))))));
+  }
+  for (const k of typeof KASUS_HOSTING === "undefined" ? [] : KASUS_HOSTING) {
+    awal.append(el("details", { className: "baris" },
+      el("summary", {}, el("h2", { textContent: k.nama }), el("span", { className: "kategori", textContent: "Contoh nyata" }),
+        el("p", { textContent: k.hasil })),
+      el("div", { className: "isi-alat isi-hosting" },
+        labelStack(k.stack), el("p", { textContent: k.ukuran }), el("p", {}, tautanHosting(k.tempat, k.paket)),
+        el("p", { textContent: k.biaya }), el("h3", { textContent: "Pelajaran" }), daftarContoh(k.pelajaran),
+        tautan(k.url, `Buka situs ${k.nama}`))));
+  }
+  return awal;
+}
+
+function kartuHosting(h) {
+  return el("details", { className: "baris" },
+    el("summary", {}, el("h2", { className: "judul-alat" }, ubinLogo(h), el("span", { textContent: h.nama })),
+      el("span", { className: "kategori", textContent: h.kategori }), el("p", { textContent: h.cocok })),
+    el("div", { className: "isi-alat isi-hosting" },
+      el("dl", {}, ...barisDetail("Kurang cocok kalau", h.kurang)),
+      el("h3", { textContent: "Stack" }), labelStack(h.stack),
+      el("h3", { textContent: "Paket" }),
+      el("ul", { className: "kotak-hosting" }, ...h.paket.map((p) => el("li", { className: "kotak" },
+        el("strong", { textContent: p.nama }), el("strong", { className: "nilai", textContent: p.harga }),
+        el("p", { textContent: p.spek }), el("p", { textContent: p.untuk })))),
+      el("p", { className: "pilih-awas" }, ikon("M12 3l10 18H2zM12 9v4m0 4h.01"), h.catatan),
+      tautan(h.url, `Buka situs ${h.nama}`),
+      el("small", { textContent: "Harga dicek 24 Desember 2026, bisa berubah." })));
 }
 
 function kartuVideo(v) {
@@ -324,26 +870,90 @@ function kartuVideo(v) {
     el("p", {}, `Oleh ${v.kreator}. `, tautan(v.url, "Buka di Instagram")));
 }
 
-for (const [id, b] of Object.entries(BAGIAN)) {
-  b.item = b.data.map((data) => ({
-    data,
-    teks: Object.values(data).flat().join(" ").toLowerCase(),
-    node: b.kartu(data),
-  }));
-  b.wadah = el("div", { className: b.susun ? "" : b.kartu === kartuAlat ? "daftar" : "grid", hidden: true },
+function isiBagian(id, b) {
+  const tambahan = id === "repo" ? gunaRepo : id === "library" ? DEMO : {};
+  b.item = b.data.map((data) => {
+    const rincian = Object.hasOwn(tambahan, data.nama) ? Object.values(tambahan[data.nama]) : [];
+    return {
+      data,
+      teks: [...Object.values(data), ...rincian,
+        ...(data.pilihan?.flatMap(({ model, alasan }) => [model, alasan]) ?? []),
+        ...(id === "stack" ? data.bagian.flatMap((b) => Object.values(b)) : []),
+        ...(id === "hosting" ? data.paket.flatMap((p) => Object.values(p)) : [])].flat().join(" ").toLowerCase(),
+      node: b.kartu(data, id),
+    };
+  });
+  b.wadah.replaceChildren(
     ...(b.awal ? [b.awal()] : []),
     ...(b.susun ? b.susun(b.item) : b.item.map((i) => i.node)));
-  b.angka = el("span", { className: "angka" });
-  b.link = el("a", { href: `#${id}` }, ikon(b.ikon), el("span", { textContent: b.label }), b.angka);
   const nama = [...new Set(b.data.map((d) => d.kategori))];
   b.kategori = (nama.length > 1 ? ["", ...nama] : []).map((k) => {
     const link = () => el("a", { href: k ? `#${id}/${encodeURIComponent(k)}` : `#${id}` },
       el("span", { textContent: k || "Semua" }), el("span", { className: "angka" }));
     return { nama: k, link: link(), opsi: link() };
   });
-  b.sub = el("div", { className: "sub" }, ...b.kategori.filter((k) => k.nama).map((k) => k.link));
+  b.sub.replaceChildren(...b.kategori.filter((k) => k.nama).map((k) => k.link));
+}
+
+for (const [id, b] of Object.entries(BAGIAN)) {
+  const daftar = [kartuAlat, kartuPilihan, kartuStack, kartuHosting].includes(b.kartu);
+  b.wadah = el("div", { className: b.susun ? "" : b.kartu === kartuPremium ? "grid grid-premium" : daftar ? "daftar" : "grid", hidden: true });
+  b.angka = el("span", { className: "angka" });
+  b.link = el("a", { href: `#${id}` }, ikon(b.ikon), el("span", { textContent: b.label }), b.angka);
+  b.sub = el("div", { className: "sub" });
+  b.kategori = [];
+  if (!b.berkas) isiBagian(id, b);
   $("nav").append(b.link, b.sub);
   $("isi").append(b.wadah);
+}
+
+function berkasData(nama, jumlah) {
+  return [`data/${nama}.js`, ...Array.from({ length: jumlah }, (_, i) => `data/${nama}-${i + 1}.js`)];
+}
+
+function muatSkrip(src) {
+  return new Promise((selesai, gagal) => {
+    const skrip = el("script", { src, onload: selesai, onerror: () => {
+      skrip.remove();
+      gagal();
+    } });
+    document.head.append(skrip);
+  });
+}
+
+function muatBagian(id, b) {
+  if (b.item || b.gagal) return;
+  if (b.muat) return b.muat;
+  b.wadah.replaceChildren(...Array.from({ length: 3 }, () => el("div", { className: "kerangka", ariaHidden: "true" })));
+  b.muat = (async () => {
+    while (b.berkas.length) {
+      try {
+        await muatSkrip(b.berkas[0]);
+      } catch {
+        b.gagal = true;
+        b.wadah.replaceChildren(el("button", { className: "tombol", type: "button", textContent: "Coba lagi", onclick: () => {
+          b.gagal = false;
+          muatBagian(id, b);
+          saring();
+        } }));
+        return;
+      }
+      b.berkas.shift();
+    }
+    b.data = b.ambil();
+    isiBagian(id, b);
+  })().finally(() => {
+    b.muat = undefined;
+    if (b === aktif && b.item) buka();
+    else saring();
+  });
+  return b.muat;
+}
+
+async function muatBelakangan() {
+  for (const [id, b] of Object.entries(BAGIAN)) {
+    if (b.berkas) await muatBagian(id, b);
+  }
 }
 
 function saring() {
@@ -351,6 +961,7 @@ function saring() {
   let tampil = 0;
   const lain = [];
   for (const b of Object.values(BAGIAN)) {
+    if (!b.item) continue;
     const cocok = b.item.filter((i) => kata.every((k) => i.teks.includes(k)));
     b.angka.textContent = cocok.length;
     if (b !== aktif) {
@@ -369,7 +980,8 @@ function saring() {
     }
   }
   $("jumlah").textContent =
-    !aktif.data.length ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini."
+    !aktif.item ? (aktif.gagal ? "Gagal memuat. Cek koneksi." : "Memuat...")
+    : !aktif.data.length ? (aktif === BAGIAN.video ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini." : "Belum ada isi.")
     : tampil ? `${tampil} dari ${aktif.data.length} ditampilkan`
     : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
 }
@@ -402,9 +1014,12 @@ function tandai(link, ya, nilai = "page") {
 }
 
 function buka() {
-  const [id, kode] = location.hash.slice(1).split("/");
+  const [id, kode, nama] = location.hash.slice(1).split("/");
   aktif = Object.hasOwn(BAGIAN, id) ? BAGIAN[id] : BAGIAN.motion;
-  kategori = aktif.kategori.find((k) => encodeURIComponent(k.nama) === kode)?.nama ?? "";
+  if (!aktif.item) muatBagian(id, aktif);
+  const tujuan = nama && [BAGIAN.library, BAGIAN.vendor, BAGIAN.hosting].includes(aktif)
+    ? aktif.item?.find((i) => encodeURIComponent(i.data.nama) === nama) : undefined;
+  kategori = tujuan ? "" : aktif.kategori.find((k) => encodeURIComponent(k.nama) === kode)?.nama ?? "";
   for (const b of Object.values(BAGIAN)) {
     b.wadah.hidden = b.sub.hidden = b !== aktif;
     tandai(b.link, b === aktif, kategori ? "true" : "page");
@@ -418,11 +1033,21 @@ function buka() {
   $("kategori").textContent = kategori || "Semua kategori";
   $("judul").textContent = aktif.judul;
   $("intro").textContent = aktif.intro;
-  $("gerak").hidden = aktif !== BAGIAN.motion;
-  $("kecepatan").hidden = aktif !== BAGIAN.motion;
+  $("gerak").hidden = $("kecepatan").hidden = !aktif.item || (aktif !== BAGIAN.motion && aktif.kartu !== kartuPremium);
   document.title = `${aktif.judul} | Perpustakaan AI`;
   saring();
+  if (tujuan?.node.hidden) {
+    $("cari").value = "";
+    saring();
+  }
   animasikanMasuk();
+  if (tujuan) {
+    tujuan.node.open = true;
+    const summary = tujuan.node.querySelector("summary");
+    summary.scrollIntoView({ block: "center" });
+    summary.focus({ preventScroll: true });
+    return true;
+  }
 }
 
 function labelGerak() {
@@ -432,15 +1057,24 @@ function labelGerak() {
 $("gerak").onclick = () => {
   gerak = !gerak;
   labelGerak();
+  if (!gerak) hentikanGulir();
   for (const { node } of BAGIAN.motion.item) {
     const panggung = node.querySelector(".panggung");
     putar(panggung);
     if (!gerak) diamkan(panggung);
-    terapkanKecepatan(panggung);
   }
+  for (const panggung of document.querySelectorAll(".panggung-premium")) {
+    if (!panggung.shadowRoot.firstChild) continue;
+    clearTimeout(panggung.timerPutar);
+    if (gerak) putar(panggung);
+    else diamkan(panggung);
+  }
+  lanjutOtomatis();
 };
 document.querySelectorAll("input[name=kecepatan]").forEach((input) => input.addEventListener("change", () => {
-  for (const { node } of BAGIAN.motion.item) terapkanKecepatan(node.querySelector(".panggung"));
+  for (const panggung of document.querySelectorAll(".panggung, .panggung-premium")) {
+    if (panggung.shadowRoot.firstChild) terapkanKecepatan(panggung);
+  }
 }));
 $("cari").oninput = saring;
 $("nav").onclick = $("panel").onclick = (e) => {
@@ -449,12 +1083,16 @@ $("nav").onclick = $("panel").onclick = (e) => {
 window.addEventListener("hashchange", () => {
   const pindah = () => {
     const lama = aktif;
-    buka();
+    if (buka()) return;
     scrollTo(0, 0);
     if (aktif !== lama) $("judul").focus({ preventScroll: true });
   };
-  if (document.startViewTransition) document.startViewTransition(pindah);
+  if (document.startViewTransition && matchMedia("(min-width: 761px)").matches) document.startViewTransition(pindah);
   else pindah();
 });
 labelGerak();
 buka();
+window.addEventListener("load", () => {
+  if ("requestIdleCallback" in window) requestIdleCallback(muatBelakangan);
+  else setTimeout(muatBelakangan, 1500);
+}, { once: true });

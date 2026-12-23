@@ -9,11 +9,6 @@ const PAPAN = {
     sumber: "https://huggingface.co/spaces/harness-hub/harness-leaderboard",
     namaSumber: "Harness Leaderboard di Hugging Face",
   },
-  "Repo skill": {
-    penjelasan: "Diurutkan dari jumlah bintang GitHub per 24 Desember 2026. Ini mengukur popularitas, bukan kualitas. S mulai 200 ribu, A mulai 100 ribu, B mulai 50 ribu, sisanya C.",
-    sumber: "#repo",
-    namaSumber: "Penjelasan tiap repo ada di bagian Repo",
-  },
 };
 
 const TIER = [
@@ -67,14 +62,4 @@ const TIER = [
   { nama: "fx", kategori: "Harness", logo: "fx.svg", tier: "D", nilai: "43%" },
   { nama: "Mistral Vibe", kategori: "Harness", logo: "mistral-vibe.svg", tier: "D", nilai: "41,4%" },
 
-  { nama: "superpowers", kategori: "Repo skill", tier: "S", nilai: "343 rb", catatan: "Alur kerja" },
-  { nama: "ponytail", kategori: "Repo skill", tier: "S", nilai: "219 rb", catatan: "Kualitas kode" },
-  { nama: "anthropics/skills", kategori: "Repo skill", tier: "S", nilai: "211 rb", catatan: "Kumpulan skill" },
-  { nama: "graphify", kategori: "Repo skill", tier: "A", nilai: "164 rb", catatan: "Paham codebase" },
-  { nama: "taste-skill", kategori: "Repo skill", tier: "A", nilai: "133 rb", catatan: "Desain web" },
-  { nama: "humanizer", kategori: "Repo skill", tier: "B", nilai: "84 rb", catatan: "Tulisan" },
-  { nama: "academic-research-skills", kategori: "Repo skill", tier: "B", nilai: "62 rb", catatan: "Riset" },
-  { nama: "scientific-agent-skills", kategori: "Repo skill", tier: "B", nilai: "62 rb", catatan: "Sains" },
-  { nama: "vercel-labs/skills", kategori: "Repo skill", tier: "C", nilai: "45 rb", catatan: "Installer skill" },
-  { nama: "modern-web-guidance", kategori: "Repo skill", tier: "C", nilai: "31 rb", catatan: "Panduan web" },
 ];

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Perpustakaan AI</title>
-  <meta name="description" content="Koleksi motion CSS, repo AI, tier list model dan harness, library, vendor, dan video tips.">
+  <meta name="description" content="Koleksi motion CSS, komponen antarmuka, repo AI, rekomendasi model, tier list, library, vendor, tech stack, hosting, dan video tips.">
   <meta name="theme-color" content="#f6faf8">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f6b5c'%3E%3Cpath d='M3 3h5v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +34,7 @@
       <button type="button" id="kategori" class="tombol" popovertarget="panel"></button>
     </div>
     <div id="panel" popover role="dialog" aria-labelledby="judul-panel">
+      <button type="button" class="pegangan" aria-label="Perbesar" aria-expanded="false"></button>
       <h2 id="judul-panel">Kategori</h2>
       <div id="opsi"></div>
     </div>
@@ -50,17 +51,40 @@
     <div id="isi"></div>
     <dialog id="detail" closedby="any" aria-labelledby="judul-detail">
       <button type="button" class="tombol" id="tutup-detail">Tutup</button>
+      <button type="button" class="pegangan" aria-label="Perbesar" aria-expanded="false"></button>
       <div id="isi-detail"></div>
+    </dialog>
+    <dialog id="premium-penuh">
+      <button type="button" class="tombol" id="tutup-premium">Tutup</button>
+      <div id="isi-premium" class="panggung-premium"></div>
     </dialog>
     <noscript>Halaman ini butuh JavaScript untuk menampilkan koleksi.</noscript>
   </main>
   <script src="data/motion.js"></script>
   <script src="data/alat.js"></script>
+  <script src="data/repo-1.js"></script>
+  <script src="data/repo-2.js"></script>
+  <script src="data/repo-3.js"></script>
+  <script src="data/repo-4.js"></script>
+  <script src="data/guna.js"></script>
+  <script src="data/guna-1.js"></script>
+  <script src="data/guna-2.js"></script>
+  <script src="data/guna-3.js"></script>
+  <script src="data/guna-4.js"></script>
+  <script src="data/agent.js"></script>
+  <script src="data/status.js"></script>
+  <script src="data/opini.js"></script>
+  <script src="data/kontributor.js"></script>
+  <script src="data/logo.js"></script>
   <script src="data/tier.js"></script>
   <script src="data/benchmark.js"></script>
   <script src="data/model.js"></script>
+  <script src="data/pilihan.js"></script>
   <script src="data/library.js"></script>
   <script src="data/vendor.js"></script>
+  <script src="data/stack.js"></script>
+  <script src="data/hosting.js"></script>
+  <script src="data/kasus.js"></script>
   <script src="data/video.js"></script>
   <script src="app.js"></script>
 </body>
