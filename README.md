@@ -35,6 +35,8 @@ Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI) dan
 
 Tier list adalah potret per tanggal yang tertulis di `PAPAN`. Kalau skornya diperbarui, ganti juga tanggalnya.
 
+Logo ada di folder `logo/` dan dipasang lewat `logo` di `data/tier.js`; wajib untuk model dan harness. Logo model dari [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), logo harness dari [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard). Semua merek milik pemiliknya masing-masing.
+
 Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
 
 Kategori baru muncul sendiri di menu. Tiap kategori punya link sendiri, misalnya `#repo/Desain%20web`. Di dalam `html` dan `css`, tulis backtick sebagai `` \` ``.

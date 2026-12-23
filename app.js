@@ -121,6 +121,7 @@ function kecocokan(a) {
 
 function kartuTier(t) {
   return el("li", { className: "kotak" },
+    ...(t.logo ? [el("span", { className: "logo" }, el("img", { src: `logo/${t.logo}`, alt: "", loading: "lazy", width: 20, height: 20 }))] : []),
     el("strong", { textContent: t.nama }),
     el("span", { className: "nilai", textContent: t.nilai }),
     ...(t.catatan ? [el("small", { textContent: t.catatan })] : []));

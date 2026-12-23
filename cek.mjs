@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const kode = ["motion", "alat", "tier", "library", "vendor", "video"].map((f) => readFileSync(new URL(`data/${f}.js`, import.meta.url), "utf8")).join("\n");
@@ -28,6 +28,8 @@ for (const [bagian, daftar] of Object.entries(data)) {
     } else if (bagian === "TIER") {
       assert.match(d.tier, /^[SABCD]$/, `${di}: tier harus S, A, B, C, atau D`);
       assert.ok(["Model AI", "Harness", "Repo skill"].includes(d.kategori), `${di}: kategori harus Model AI, Harness, atau Repo skill`);
+      if (["Model AI", "Harness"].includes(d.kategori)) assert.ok(d.logo?.trim(), `${di}: "logo" belum diisi`);
+      if (d.logo) assert.ok(existsSync(new URL(`logo/${d.logo}`, import.meta.url)), `${di}: logo "${d.logo}" tidak ditemukan`);
     } else if (bagian !== "MOTION") {
       assert.ok(Array.isArray(d.pakai) && d.pakai.length, `${di}: "pakai" belum diisi`);
     }
