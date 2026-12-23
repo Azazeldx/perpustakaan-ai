@@ -30,6 +30,6 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 
 Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
 
-Kategori baru muncul sendiri di filter. Di dalam `html` dan `css`, tulis backtick sebagai `` \` ``.
+Kategori baru muncul sendiri di menu. Tiap kategori punya link sendiri, misalnya `#repo/Desain%20web`. Di dalam `html` dan `css`, tulis backtick sebagai `` \` ``.
 
 Video hanya di-embed dari postingan publik aslinya, jangan upload ulang. Isi `catatan` supaya intinya tetap ada kalau postingannya dihapus.

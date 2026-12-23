@@ -130,58 +130,71 @@ for (const [id, b] of Object.entries(BAGIAN)) {
   b.wadah = el("div", { className: b.kartu === kartuAlat ? "daftar" : "grid", hidden: true }, ...b.item.map((i) => i.node));
   b.angka = el("span", { className: "angka" });
   b.link = el("a", { href: `#${id}` }, el("span", { textContent: b.label }), b.angka);
-  $("nav").append(b.link);
+  const nama = [...new Set(b.data.map((d) => d.kategori))];
+  b.kategori = (nama.length > 1 ? ["", ...nama] : []).map((k) => {
+    const angka = el("span", { className: "angka" });
+    return {
+      nama: k,
+      angka,
+      link: el("a", { href: k ? `#${id}/${encodeURIComponent(k)}` : `#${id}` }, el("span", { textContent: k || "Semua" }), angka),
+      opsi: el("option", { value: k }),
+    };
+  });
+  b.sub = el("div", { className: "sub" }, ...b.kategori.map((k) => k.link));
+  $("nav").append(b.link, b.sub);
   $("isi").append(b.wadah);
 }
 
 function saring() {
   const kata = $("cari").value.toLowerCase().split(/\s+/).filter(Boolean);
   let tampil = 0;
+  const lain = [];
   for (const b of Object.values(BAGIAN)) {
-    let cocok = 0;
-    for (const i of b.item) {
-      const kena = kata.every((k) => i.teks.includes(k));
-      cocok += kena;
-      const lihat = kena && (b !== aktif || !kategori || i.data.kategori === kategori);
-      i.node.hidden = !lihat;
-      if (b === aktif) tampil += lihat;
+    const cocok = b.item.filter((i) => kata.every((k) => i.teks.includes(k)));
+    b.angka.textContent = cocok.length;
+    if (b !== aktif) {
+      if (cocok.length) lain.push(`${b.label} (${cocok.length})`);
+      continue;
     }
-    b.angka.textContent = cocok;
+    for (const i of b.item) i.node.hidden = true;
+    for (const i of cocok) {
+      if (kategori && i.data.kategori !== kategori) continue;
+      i.node.hidden = false;
+      tampil++;
+    }
+    for (const k of b.kategori) {
+      const n = k.nama ? cocok.filter((i) => i.data.kategori === k.nama).length : cocok.length;
+      k.angka.textContent = n;
+      k.opsi.textContent = `${k.nama || "Semua"} (${n})`;
+    }
   }
   $("jumlah").textContent =
     !aktif.data.length ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini."
     : tampil ? `${tampil} dari ${aktif.data.length} ditampilkan`
-    : "Tidak ada yang cocok di bagian ini. Ganti kata, pilih Semua, atau lihat angka di bagian lain.";
+    : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
 }
 
-function gambarFilter() {
-  const pilihan = [...new Set(aktif.data.map((d) => d.kategori))];
-  $("filter").replaceChildren(...(pilihan.length > 1 ? ["", ...pilihan] : []).map((k) => {
-    const tombol = el("button", { type: "button", className: "tombol", textContent: k || "Semua" });
-    tombol.setAttribute("aria-pressed", k === kategori);
-    tombol.onclick = () => {
-      kategori = k;
-      for (const t of $("filter").children) t.setAttribute("aria-pressed", t === tombol);
-      saring();
-    };
-    return tombol;
-  }));
+function tandai(link, ya) {
+  if (ya) link.setAttribute("aria-current", "page");
+  else link.removeAttribute("aria-current");
 }
 
 function buka() {
-  const id = location.hash.slice(1);
+  const [id, kode] = location.hash.slice(1).split("/");
   aktif = Object.hasOwn(BAGIAN, id) ? BAGIAN[id] : BAGIAN.motion;
-  kategori = "";
+  kategori = aktif.kategori.find((k) => encodeURIComponent(k.nama) === kode)?.nama ?? "";
   for (const b of Object.values(BAGIAN)) {
-    b.wadah.hidden = b !== aktif;
-    if (b === aktif) b.link.setAttribute("aria-current", "page");
-    else b.link.removeAttribute("aria-current");
+    b.wadah.hidden = b.sub.hidden = b !== aktif;
+    tandai(b.link, b === aktif);
   }
+  for (const k of aktif.kategori) tandai(k.link, k.nama === kategori);
+  $("kategori").hidden = !aktif.kategori.length;
+  $("kategori").replaceChildren(...aktif.kategori.map((k) => k.opsi));
+  $("kategori").value = kategori;
   $("judul").textContent = aktif.judul;
   $("intro").textContent = aktif.intro;
   $("gerak").hidden = aktif !== BAGIAN.motion;
   document.title = `${aktif.judul} | Perpustakaan AI`;
-  gambarFilter();
   saring();
 }
 
@@ -199,10 +212,17 @@ $("gerak").onclick = () => {
   }
 };
 $("cari").oninput = saring;
+$("nav").onclick = (e) => {
+  if (e.target.closest("a")) $("nav").hidePopover?.();
+};
+$("kategori").onchange = (e) => {
+  location.hash = aktif.kategori.find((k) => k.nama === e.target.value).link.hash;
+};
 window.addEventListener("hashchange", () => {
+  const lama = aktif;
   buka();
   scrollTo(0, 0);
-  $("judul").focus({ preventScroll: true });
+  if (aktif !== lama) $("judul").focus({ preventScroll: true });
 });
 labelGerak();
 buka();

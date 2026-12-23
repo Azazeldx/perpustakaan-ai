@@ -81,6 +81,39 @@ const MOTION = [
 }`,
   },
   {
+    nama: "Fokus dari blur",
+    kategori: "Masuk",
+    catatan: "Untuk gambar utama atau judul besar. Jangan dipakai di banyak elemen sekaligus, karena blur itu berat.",
+    html: `<div class="blur">Fokus</div>`,
+    css: `.blur {
+  padding: 28px 40px;
+  border-radius: 8px;
+  background: #0f6b5c;
+  color: #fff;
+  font-size: 20px;
+  animation: dari-blur .7s ease-out both;
+}
+@keyframes dari-blur {
+  from { opacity: 0; filter: blur(14px); scale: 1.08; }
+}`,
+  },
+  {
+    nama: "Geser dari samping",
+    kategori: "Masuk",
+    catatan: "Untuk notifikasi toast atau panel samping.",
+    html: `<div class="toast">Tersimpan</div>`,
+    css: `.toast {
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #14211e;
+  color: #fff;
+  animation: dari-samping .45s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes dari-samping {
+  from { opacity: 0; translate: 120px 0; }
+}`,
+  },
+  {
     nama: "Lift",
     kategori: "Hover",
     catatan: "Kartu terangkat. Arahkan kursor, atau tap di HP.",
@@ -175,6 +208,50 @@ const MOTION = [
   transition: scale .15s ease-out;
 }
 .tombol:active { scale: .92; }`,
+  },
+  {
+    nama: "Panah maju",
+    kategori: "Hover",
+    catatan: "Untuk tombol lanjut atau link ke halaman detail.",
+    html: `<button class="maju">Lanjut <span aria-hidden="true">→</span></button>`,
+    css: `.maju {
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 6px;
+  background: #0f6b5c;
+  color: #fff;
+  font: inherit;
+}
+.maju span {
+  display: inline-block;
+  transition: translate .2s ease-out;
+}
+.maju:hover span,
+.maju:focus-visible span { translate: 6px 0; }`,
+  },
+  {
+    nama: "Zoom dalam bingkai",
+    kategori: "Hover",
+    catatan: "Untuk thumbnail. Bingkainya diam, gambarnya yang membesar.",
+    html: `<button class="bingkai" aria-label="Contoh zoom gambar">
+  <svg viewBox="0 0 160 100" width="160" height="100" aria-hidden="true">
+    <rect width="160" height="100" fill="#a9d3c8" />
+    <circle cx="118" cy="30" r="13" fill="#fff" />
+    <path d="M0 100 52 38l34 40 20-20 54 42z" fill="#0f6b5c" />
+  </svg>
+</button>`,
+    css: `.bingkai {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+}
+.bingkai > * {
+  display: block;
+  transition: scale .5s cubic-bezier(.2, .8, .2, 1);
+}
+.bingkai:hover > *,
+.bingkai:focus-visible > * { scale: 1.15; }`,
   },
   {
     nama: "Toggle switch",
@@ -272,6 +349,39 @@ const MOTION = [
 .flip:has(:focus-visible) { outline: 2px solid #0f6b5c; outline-offset: 4px; }`,
   },
   {
+    nama: "Popup buka tutup",
+    kategori: "Transisi",
+    catatan: "Untuk menu atau dialog. Animasi keluarnya ikut jalan. Klik di luar untuk menutup.",
+    html: `<button class="buka" popovertarget="contoh-popup">Buka popup</button>
+<div class="popup" id="contoh-popup" popover>Halo dari popup</div>`,
+    css: `.buka {
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 6px;
+  background: #0f6b5c;
+  color: #fff;
+  font: inherit;
+}
+.popup {
+  padding: 24px 32px;
+  border: 0;
+  border-radius: 8px;
+  background: #14211e;
+  color: #fff;
+  opacity: 0;
+  scale: .9;
+  transition:
+    opacity .2s ease-out,
+    scale .2s ease-out,
+    display .2s allow-discrete,
+    overlay .2s allow-discrete;
+}
+.popup:popover-open { opacity: 1; scale: 1; }
+@starting-style {
+  .popup:popover-open { opacity: 0; scale: .9; }
+}`,
+  },
+  {
     nama: "Spinner",
     kategori: "Loading",
     catatan: "Loader paling umum. Beri teks agar terbaca screen reader.",
@@ -334,6 +444,32 @@ const MOTION = [
 .skeleton i:last-child { width: 60%; }
 @keyframes denyut {
   50% { opacity: .4; }
+}`,
+  },
+  {
+    nama: "Progress tanpa angka",
+    kategori: "Loading",
+    catatan: "Untuk proses yang belum diketahui selesainya kapan.",
+    html: `<div class="proses" role="progressbar" aria-label="Memproses"></div>`,
+    css: `.proses {
+  overflow: hidden;
+  width: 180px;
+  height: 6px;
+  border-radius: 3px;
+  background: #a9d3c8;
+}
+.proses::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #0f6b5c;
+  animation: proses 1.2s ease-in-out infinite;
+}
+@keyframes proses {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
 }`,
   },
   {
@@ -403,6 +539,82 @@ const MOTION = [
 }
 @keyframes jalan {
   to { translate: -50% 0; }
+}`,
+  },
+  {
+    nama: "Goyang salah",
+    kategori: "Perhatian",
+    catatan: "Untuk password salah atau form gagal. Tetap tulis pesan errornya juga.",
+    html: `<div class="goyang">Password salah</div>`,
+    css: `.goyang {
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #a3262b;
+  color: #fff;
+  animation: goyang .4s ease-in-out;
+}
+@keyframes goyang {
+  20%, 60% { translate: -8px 0; }
+  40%, 80% { translate: 8px 0; }
+}`,
+  },
+  {
+    nama: "Denyut notifikasi",
+    kategori: "Perhatian",
+    catatan: "Untuk status online atau pesan baru. Cukup satu di satu layar.",
+    html: `<div class="denyut" role="img" aria-label="Ada notifikasi baru"></div>`,
+    css: `.denyut {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0f6b5c;
+}
+.denyut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #0f6b5c;
+  animation: denyut 1.6s ease-out infinite;
+}
+@keyframes denyut {
+  to { scale: 3; opacity: 0; }
+}`,
+  },
+  {
+    nama: "Progress baca",
+    kategori: "Scroll",
+    catatan: "Garis di atas menunjukkan sudah baca sampai mana. Scroll di dalam kotak.",
+    html: `<div class="artikel" tabindex="0" role="region" aria-label="Contoh progress baca">
+  <div class="progress"></div>
+  <p>Garis di atas ikut memanjang.</p>
+  <p>Terus ke bawah.</p>
+  <p>Sedikit lagi.</p>
+  <p>Selesai.</p>
+</div>`,
+    css: `.artikel {
+  width: 220px;
+  height: 150px;
+  overflow-y: auto;
+}
+.artikel p { margin: 32px 0; }
+.progress {
+  position: sticky;
+  top: 0;
+  height: 4px;
+  background: #0f6b5c;
+  transform-origin: left;
+  scale: 0 1;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: maju linear both;
+    animation-timeline: scroll();
+  }
+}
+@keyframes maju {
+  to { scale: 1 1; }
 }`,
   },
   {
