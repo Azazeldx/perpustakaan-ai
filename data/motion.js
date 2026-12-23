@@ -38,7 +38,7 @@ const MOTION = [
   {
     nama: "Stagger list",
     kategori: "Masuk",
-    catatan: "Item muncul bergantian. Atur jedanya lewat --i.",
+    catatan: "Item muncul bergantian. Atur jedanya lewat ‑‑i.",
     html: `<ul class="daftar">
   <li style="--i: 0">Motion</li>
   <li style="--i: 1">Repo</li>

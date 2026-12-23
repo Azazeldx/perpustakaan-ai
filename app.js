@@ -1,12 +1,12 @@
 const BAGIAN = {
-  motion: { label: "Motion", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
-  repo: { label: "Repo", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
-  tier: { label: "Tier list", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: TIER, kartu: kartuTier, susun: papanTier },
-  extension: { label: "Extension", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
-  harness: { label: "Harness", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
-  library: { label: "Library", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", data: LIBRARY, kartu: kartuAlat },
-  vendor: { label: "Vendor", judul: "Vendor", intro: "Penyedia model AI, API, hosting, dan database.", data: VENDOR, kartu: kartuAlat },
-  video: { label: "Video", judul: "Video tips", intro: "Tutorial dari Instagram, dengan catatan singkat.", data: VIDEO, kartu: kartuVideo },
+  motion: { label: "Motion", ikon: "M3 17c5 0 5-10 9-10s4 10 9 10", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
+  repo: { label: "Repo", ikon: "M6 8v8M18 10c0 4-6 3-11 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
+  tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: TIER, kartu: kartuTier, susun: papanTier },
+  extension: { label: "Extension", ikon: "M4 4h6v6H4zM4 14h6v6H4zM14 14h6v6h-6zM17 4v6M14 7h6", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
+  harness: { label: "Harness", ikon: "M3 5h18v14H3zM7 10l3 2-3 2M13 14h4", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
+  library: { label: "Library", ikon: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", data: LIBRARY, kartu: kartuAlat },
+  vendor: { label: "Vendor", ikon: "M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1.5A3.3 3.3 0 0 1 17 18z", judul: "Vendor", intro: "Penyedia model AI, API, hosting, dan database.", data: VENDOR, kartu: kartuAlat },
+  video: { label: "Video", ikon: "M3 5h18v14H3zM10 9l5 3-5 3z", judul: "Video tips", intro: "Tutorial dari Instagram, dengan catatan singkat.", data: VIDEO, kartu: kartuVideo },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +22,11 @@ function el(tag, props = {}, ...anak) {
 
 function tautan(url, teks) {
   return el("a", { href: url, target: "_blank", rel: "noopener", textContent: teks });
+}
+
+function ikon(d) {
+  const wadah = el("template", { innerHTML: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>` });
+  return wadah.content.firstChild;
 }
 
 function blokKode(judul, teks) {
@@ -189,14 +194,14 @@ for (const [id, b] of Object.entries(BAGIAN)) {
     ...(b.awal ? [b.awal()] : []),
     ...(b.susun ? b.susun(b.item) : b.item.map((i) => i.node)));
   b.angka = el("span", { className: "angka" });
-  b.link = el("a", { href: `#${id}` }, el("span", { textContent: b.label }), b.angka);
+  b.link = el("a", { href: `#${id}` }, ikon(b.ikon), el("span", { textContent: b.label }), b.angka);
   const nama = [...new Set(b.data.map((d) => d.kategori))];
   b.kategori = (nama.length > 1 ? ["", ...nama] : []).map((k) => {
     const link = () => el("a", { href: k ? `#${id}/${encodeURIComponent(k)}` : `#${id}` },
       el("span", { textContent: k || "Semua" }), el("span", { className: "angka" }));
     return { nama: k, link: link(), opsi: link() };
   });
-  b.sub = el("div", { className: "sub" }, ...b.kategori.map((k) => k.link));
+  b.sub = el("div", { className: "sub" }, ...b.kategori.filter((k) => k.nama).map((k) => k.link));
   $("nav").append(b.link, b.sub);
   $("isi").append(b.wadah);
 }
@@ -229,8 +234,8 @@ function saring() {
     : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
 }
 
-function tandai(link, ya) {
-  if (ya) link.setAttribute("aria-current", "page");
+function tandai(link, ya, nilai = "page") {
+  if (ya) link.setAttribute("aria-current", nilai);
   else link.removeAttribute("aria-current");
 }
 
@@ -240,7 +245,7 @@ function buka() {
   kategori = aktif.kategori.find((k) => encodeURIComponent(k.nama) === kode)?.nama ?? "";
   for (const b of Object.values(BAGIAN)) {
     b.wadah.hidden = b.sub.hidden = b !== aktif;
-    tandai(b.link, b === aktif);
+    tandai(b.link, b === aktif, kategori ? "true" : "page");
   }
   for (const k of aktif.kategori) {
     tandai(k.link, k.nama === kategori);
@@ -257,7 +262,7 @@ function buka() {
 }
 
 function labelGerak() {
-  $("gerak").textContent = gerak ? "Hentikan semua gerakan" : "Jalankan semua gerakan";
+  $("gerak").textContent = gerak ? "Hentikan gerakan" : "Jalankan gerakan";
 }
 
 $("gerak").onclick = () => {

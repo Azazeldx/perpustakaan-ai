@@ -24,8 +24,11 @@
     <nav aria-label="Bagian" id="nav" popover></nav>
   </header>
   <main>
-    <h1 id="judul" tabindex="-1"></h1>
-    <p id="intro"></p>
+    <div class="kepala">
+      <h1 id="judul" tabindex="-1"></h1>
+      <button type="button" id="gerak" class="tombol"></button>
+      <p id="intro"></p>
+    </div>
     <div class="alat">
       <input type="search" id="cari" aria-label="Cari di semua bagian" placeholder="Cari" autocomplete="off">
       <button type="button" id="kategori" class="tombol" popovertarget="panel"></button>
@@ -34,10 +37,7 @@
       <h2 id="judul-panel">Kategori</h2>
       <div id="opsi"></div>
     </div>
-    <div class="info">
-      <p id="jumlah" role="status"></p>
-      <button type="button" id="gerak" class="tombol"></button>
-    </div>
+    <p id="jumlah" role="status"></p>
     <div id="isi"></div>
     <noscript>Halaman ini butuh JavaScript untuk menampilkan koleksi.</noscript>
   </main>
