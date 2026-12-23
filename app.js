@@ -1,8 +1,11 @@
 const BAGIAN = {
   motion: { label: "Motion", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
-  repo: { label: "Repo", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat },
+  repo: { label: "Repo", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
+  tier: { label: "Tier list", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: TIER, kartu: kartuTier, susun: papanTier },
   extension: { label: "Extension", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
   harness: { label: "Harness", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
+  library: { label: "Library", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", data: LIBRARY, kartu: kartuAlat },
+  vendor: { label: "Vendor", judul: "Vendor", intro: "Penyedia model AI, API, hosting, dan database.", data: VENDOR, kartu: kartuAlat },
   video: { label: "Video", judul: "Video tips", intro: "Tutorial dari Instagram, dengan catatan singkat.", data: VIDEO, kartu: kartuVideo },
 };
 
@@ -85,8 +88,62 @@ function kartuMotion(m) {
     el("details", {}, el("summary", { textContent: "Lihat kode" }), blokKode("CSS", m.css), blokKode("HTML", m.html)));
 }
 
+function penjelasanRepo() {
+  const istilah = [
+    ["Skill", "Folder berisi instruksi yang dibaca AI agent saat dibutuhkan. Isinya teks, jadi tidak terikat satu model."],
+    ["Plugin", "Paket yang bisa berisi beberapa skill, perintah, dan pengaturan sekaligus."],
+    ["MCP server", "Program yang memberi AI alat baru, misalnya membuka browser atau mencari di codebase."],
+    ["CLI", "Program biasa yang dijalankan di terminal."],
+  ];
+  return el("details", { className: "baris" },
+    el("summary", {}, el("h2", { textContent: "Skill, plugin, MCP, CLI: apa bedanya?" })),
+    el("div", { className: "isi-alat" },
+      el("dl", {}, ...istilah.flatMap(([nama, arti]) => [el("dt", { textContent: nama }), el("dd", { textContent: arti })])),
+      el("p", { textContent: "Yang menentukan bisa atau tidaknya adalah aplikasinya, bukan modelnya. DeepSeek dan GLM bisa memakai skill yang sama kalau dijalankan lewat Claude Code atau OpenCode." })));
+}
+
+function kecocokan(a) {
+  const lewat = (...nama) => {
+    const ada = nama.filter((n) => a.agent?.includes(n));
+    return ada.length ? `Bisa, lewat ${ada.join(" atau ")}` : "Tidak disebut di README-nya";
+  };
+  const api = lewat("Claude Code", "OpenCode");
+  const baris = a.agent ? [
+    ["Claude", lewat("Claude Code")],
+    ["ChatGPT", lewat("Codex")],
+    ["Gemini", lewat("Gemini CLI", "Antigravity")],
+    ["DeepSeek", `${api}, pakai API key`],
+    ["GLM", `${api}, pakai API key`],
+  ] : [];
+  baris.push(["Chat di web", a.web ?? "Tidak bisa langsung"]);
+  return el("dl", { className: "cocok" }, ...baris.flatMap(([nama, isi]) => [el("dt", { textContent: nama }), el("dd", { textContent: isi })]));
+}
+
+function kartuTier(t) {
+  return el("li", { className: "kotak" },
+    el("strong", { textContent: t.nama }),
+    el("span", { className: "nilai", textContent: t.nilai }),
+    ...(t.catatan ? [el("small", { textContent: t.catatan })] : []));
+}
+
+function papanTier(item) {
+  return Object.entries(PAPAN).map(([kategori, papan]) => {
+    const sumber = papan.sumber.startsWith("#") ? el("a", { href: papan.sumber, textContent: papan.namaSumber }) : tautan(papan.sumber, papan.namaSumber);
+    return el("section", { className: "papan" },
+      el("h2", { textContent: kategori }),
+      el("p", {}, `${papan.penjelasan} `, sumber),
+      ...["S", "A", "B", "C", "D"].map((tier) => {
+        const daftar = el("ul", {}, ...item.filter((i) => i.data.kategori === kategori && i.data.tier === tier).map((i) => i.node));
+        daftar.setAttribute("aria-label", `Tier ${tier}`);
+        return el("div", { className: `tingkat tingkat-${tier}` }, el("span", { className: "huruf", textContent: tier }), daftar);
+      }));
+  });
+}
+
 function kartuAlat(a) {
   const isi = el("div", { className: "isi-alat" });
+  if (a.jenis) isi.append(el("h3", { textContent: "Bisa dipakai di mana" }), kecocokan(a));
+  if (a.baseUrl) isi.append(el("h3", { textContent: "Base URL" }), blokKode("alamat", a.baseUrl));
   if (a.pasang) isi.append(el("h3", { textContent: a.pasangWindows ? "Pasang di macOS / Linux" : "Pasang" }), blokKode("perintah", a.pasang));
   if (a.pasangWindows) isi.append(el("h3", { textContent: "Pasang di Windows (PowerShell)" }), blokKode("perintah Windows", a.pasangWindows));
   isi.append(
@@ -96,7 +153,7 @@ function kartuAlat(a) {
   return el("details", { className: "baris" },
     el("summary", {},
       el("h2", { textContent: a.nama }),
-      el("span", { className: "kategori", textContent: a.kategori }),
+      el("span", { className: "kategori", textContent: a.jenis ? `${a.kategori}, ${a.jenis}` : a.kategori }),
       el("p", { textContent: a.fungsi })),
     isi);
 }
@@ -127,7 +184,9 @@ for (const [id, b] of Object.entries(BAGIAN)) {
     teks: Object.values(data).flat().join(" ").toLowerCase(),
     node: b.kartu(data),
   }));
-  b.wadah = el("div", { className: b.kartu === kartuAlat ? "daftar" : "grid", hidden: true }, ...b.item.map((i) => i.node));
+  b.wadah = el("div", { className: b.susun ? "" : b.kartu === kartuAlat ? "daftar" : "grid", hidden: true },
+    ...(b.awal ? [b.awal()] : []),
+    ...(b.susun ? b.susun(b.item) : b.item.map((i) => i.node)));
   b.angka = el("span", { className: "angka" });
   b.link = el("a", { href: `#${id}` }, el("span", { textContent: b.label }), b.angka);
   const nama = [...new Set(b.data.map((d) => d.kategori))];

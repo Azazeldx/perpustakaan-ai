@@ -1,6 +1,6 @@
 # Perpustakaan AI
 
-Koleksi motion CSS, repo AI, extension, harness, dan video tips. Tanpa build dan tanpa database: buka `index.html` langsung juga jalan.
+Koleksi motion CSS, repo AI, tier list, extension, harness, library, vendor, dan video tips. Tanpa build dan tanpa database: buka `index.html` langsung juga jalan.
 
 ## Nambah isi
 
@@ -8,6 +8,9 @@ Koleksi motion CSS, repo AI, extension, harness, dan video tips. Tanpa build dan
 | --- | --- |
 | Motion CSS | `data/motion.js` |
 | Repo, extension, harness | `data/alat.js` |
+| Tier list | `data/tier.js` |
+| Library | `data/library.js` |
+| Vendor | `data/vendor.js` |
 | Video Instagram | `data/video.js` |
 
 1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
@@ -27,6 +30,10 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
   catatan: "Inti videonya dalam satu atau dua kalimat.",
 },
 ```
+
+Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI) dan `agent` berisi aplikasi yang didukung. Tabel "Bisa dipakai di mana" dibuat otomatis dari situ.
+
+Tier list adalah potret per tanggal yang tertulis di `PAPAN`. Kalau skornya diperbarui, ganti juga tanggalnya.
 
 Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
 
