@@ -90,7 +90,7 @@ main { padding: 32px 32px 64px; }
   padding-block: 8px;
   background: var(--ground);
 }
-#kategori { display: none; }
+#kategori, #panel:not(:popover-open) { display: none; }
 #cari {
   flex: 0 1 340px;
   min-width: 0;
@@ -190,6 +190,10 @@ pre {
 .isi-alat li { overflow-wrap: anywhere; }
 .kode + h3 { margin-top: 16px; }
 
+@keyframes naik {
+  from { translate: 0 100%; }
+}
+
 @media (max-width: 760px) {
   body { display: block; }
   .sisi {
@@ -234,16 +238,61 @@ pre {
   #cari { flex: 1 1 0; min-height: 44px; }
   #kategori {
     display: block;
-    flex: 0 1 46%;
+    position: relative;
+    flex: 0 1 50%;
     min-width: 0;
-    min-height: 44px;
-    padding: 0 8px;
-    border: 1px solid var(--control);
-    border-radius: 6px;
+    padding-right: 32px;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #kategori::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  #panel {
+    inset: auto 0 0;
+    width: auto;
+    max-width: none;
+    max-height: 75dvh;
+    margin: 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 16px 16px 0 0;
     background: var(--surface);
     color: inherit;
-    font: inherit;
-    text-overflow: ellipsis;
+    overscroll-behavior: contain;
+  }
+  #panel::backdrop { background: rgb(20 33 30 / .4); }
+  #opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  #opsi a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.25;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  #opsi a[aria-current] { background: var(--accent); color: #fff; font-weight: 600; }
+  #opsi a[aria-current] .angka { color: inherit; }
+  @media (prefers-reduced-motion: no-preference) {
+    #panel:popover-open { animation: naik .25s cubic-bezier(.2, .8, .2, 1); }
   }
   .tombol { min-height: 44px; }
 }

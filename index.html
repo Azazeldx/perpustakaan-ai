@@ -28,7 +28,11 @@
     <p id="intro"></p>
     <div class="alat">
       <input type="search" id="cari" aria-label="Cari di semua bagian" placeholder="Cari" autocomplete="off">
-      <select id="kategori" aria-label="Kategori"></select>
+      <button type="button" id="kategori" class="tombol" popovertarget="panel"></button>
+    </div>
+    <div id="panel" popover role="dialog" aria-labelledby="judul-panel">
+      <h2 id="judul-panel">Kategori</h2>
+      <div id="opsi"></div>
     </div>
     <div class="info">
       <p id="jumlah" role="status"></p>

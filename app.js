@@ -132,13 +132,9 @@ for (const [id, b] of Object.entries(BAGIAN)) {
   b.link = el("a", { href: `#${id}` }, el("span", { textContent: b.label }), b.angka);
   const nama = [...new Set(b.data.map((d) => d.kategori))];
   b.kategori = (nama.length > 1 ? ["", ...nama] : []).map((k) => {
-    const angka = el("span", { className: "angka" });
-    return {
-      nama: k,
-      angka,
-      link: el("a", { href: k ? `#${id}/${encodeURIComponent(k)}` : `#${id}` }, el("span", { textContent: k || "Semua" }), angka),
-      opsi: el("option", { value: k }),
-    };
+    const link = () => el("a", { href: k ? `#${id}/${encodeURIComponent(k)}` : `#${id}` },
+      el("span", { textContent: k || "Semua" }), el("span", { className: "angka" }));
+    return { nama: k, link: link(), opsi: link() };
   });
   b.sub = el("div", { className: "sub" }, ...b.kategori.map((k) => k.link));
   $("nav").append(b.link, b.sub);
@@ -164,8 +160,7 @@ function saring() {
     }
     for (const k of b.kategori) {
       const n = k.nama ? cocok.filter((i) => i.data.kategori === k.nama).length : cocok.length;
-      k.angka.textContent = n;
-      k.opsi.textContent = `${k.nama || "Semua"} (${n})`;
+      k.link.lastChild.textContent = k.opsi.lastChild.textContent = n;
     }
   }
   $("jumlah").textContent =
@@ -187,10 +182,13 @@ function buka() {
     b.wadah.hidden = b.sub.hidden = b !== aktif;
     tandai(b.link, b === aktif);
   }
-  for (const k of aktif.kategori) tandai(k.link, k.nama === kategori);
+  for (const k of aktif.kategori) {
+    tandai(k.link, k.nama === kategori);
+    tandai(k.opsi, k.nama === kategori);
+  }
   $("kategori").hidden = !aktif.kategori.length;
-  $("kategori").replaceChildren(...aktif.kategori.map((k) => k.opsi));
-  $("kategori").value = kategori;
+  $("opsi").replaceChildren(...aktif.kategori.map((k) => k.opsi));
+  $("kategori").textContent = kategori || "Semua kategori";
   $("judul").textContent = aktif.judul;
   $("intro").textContent = aktif.intro;
   $("gerak").hidden = aktif !== BAGIAN.motion;
@@ -212,11 +210,8 @@ $("gerak").onclick = () => {
   }
 };
 $("cari").oninput = saring;
-$("nav").onclick = (e) => {
-  if (e.target.closest("a")) $("nav").hidePopover?.();
-};
-$("kategori").onchange = (e) => {
-  location.hash = aktif.kategori.find((k) => k.nama === e.target.value).link.hash;
+$("nav").onclick = $("panel").onclick = (e) => {
+  if (e.target.closest("a")) e.currentTarget.hidePopover?.();
 };
 window.addEventListener("hashchange", () => {
   const lama = aktif;
