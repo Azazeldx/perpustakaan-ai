@@ -124,6 +124,8 @@ nav a {
 nav a:hover { background: var(--accent-soft); }
 nav > a[aria-current="page"] { background: #d3ebe5; color: var(--accent-ink); font-weight: 600; }
 nav > a[aria-current="true"] { font-weight: 600; }
+nav > a[href="kontribusi.html"] { position: sticky; bottom: 0; background: var(--accent); box-shadow: 0 20px var(--surface); color: #fff; font-weight: 600; }
+nav > a[href="kontribusi.html"]:hover { background: var(--accent-ink); }
 nav > a svg { color: var(--muted); flex: 0 0 18px; }
 nav > a[href="kontribusi.html"] svg { color: inherit; }
 nav > a[aria-current] svg { color: var(--accent); }
