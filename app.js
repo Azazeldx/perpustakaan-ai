@@ -967,6 +967,7 @@ for (const [id, b] of Object.entries(BAGIAN)) {
   $("nav").append(b.link, b.sub);
   $("isi").append(b.wadah);
 }
+$("nav").prepend(el("a", { href: "karir.html", title: "Jalur belajar untuk 12 karir" }, ikon("M12 21v-9M12 17l-4-3M12 15l4-3M12 3a5 5 0 0 1 5 5 4 4 0 0 1-1 7H8a4 4 0 0 1-1-7 5 5 0 0 1 5-5z"), el("span", { textContent: "Pohon karir" })));
 $("nav").append(el("a", { href: "kontribusi.html", title: "Kirim isi untuk perpustakaan" }, ikon("M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"), el("span", { textContent: "Kontribusi" })));
 
 function berkasData(nama, jumlah) {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pohon karir | Perpustakaan AI</title>
+  <meta name="description" content="Pohon 12 karir teknologi dan hal yang perlu dipelajari di tiap jalurnya. Centang yang sudah kamu kuasai dan lihat pohonmu tumbuh.">
+  <meta name="theme-color" content="#0b3f37">
+  <meta property="og:title" content="Mau jadi apa? Pohon karir Perpustakaan AI">
+  <meta property="og:description" content="12 karir teknologi dan hal yang perlu dipelajari di tiap jalurnya.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f6b5c'%3E%3Cpath d='M3 3h5v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="karir.css">
+</head>
+<body>
+  <header class="bilah">
+    <a id="kembali" href="koleksi.html">← Koleksi</a>
+    <button type="button" id="gerak">Hentikan gerakan</button>
+  </header>
+  <main>
+    <section id="pohon" aria-labelledby="judul-pohon">
+      <div class="pohon-teks">
+        <h1 id="judul-pohon" tabindex="-1">Mau jadi apa?</h1>
+        <p>Pilih satu buah, lihat apa saja yang perlu dipelajari. Tiap hal yang kamu kuasai menumbuhkan daun di pohon ini.</p>
+        <button type="button" id="buka-kuis" class="tombol-kuning">Bingung? Coba kuis</button>
+        <div id="info" class="info-karir"></div>
+      </div>
+      <div class="kebun">
+        <div id="gambar-pohon"></div>
+        <button type="button" id="guncang" aria-label="Guncang pohonnya"></button>
+        <ul id="buah" aria-label="Pilihan karir"></ul>
+      </div>
+      <div class="papan" aria-hidden="true"></div>
+    </section>
+    <section id="jalur" hidden aria-labelledby="nama-karir"></section>
+    <noscript><p class="tanpa-js">Pohon karir ini butuh JavaScript supaya bisa dibuka.</p></noscript>
+  </main>
+  <footer class="kaki">
+    <p>Kemajuan tersimpan di perangkat ini saja.</p>
+    <button type="button" id="hapus">Hapus kemajuan</button>
+  </footer>
+  <dialog id="skill" closedby="any" aria-labelledby="judul-skill"></dialog>
+  <dialog id="kuis" closedby="any" aria-labelledby="judul-kuis"></dialog>
+  <p id="kabar" class="sr-only" role="status"></p>
+  <script src="data/karir.js"></script>
+  <script src="data/karir-1.js"></script>
+  <script src="data/karir-2.js"></script>
+  <script src="karir.js"></script>
+</body>
+</html>

@@ -25,6 +25,8 @@ Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI
 | Hosting dan contoh nyata | `data/hosting.js` dan `data/kasus.js` |
 | Referensi website | `data/referensi.js`, gambarnya di folder `referensi/` |
 | Video Instagram | `data/video.js` |
+| Pohon karir dan kuisnya | `data/karir.js` |
+| Isi skill di Pohon karir | `data/karir-1.js` dan `data/karir-2.js` |
 
 1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
 2. Jalankan `node cek.mjs`. Kalau ada yang kurang, pesannya menyebut entri dan kolomnya.
@@ -46,6 +48,12 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 ```
 
 `dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Tombol filter di halaman Video dibuat otomatis dari `PENGIRIM`. Foto Dimas adalah ikon Hu Tao dari Genshin Impact (hak cipta HoYoverse), foto Sufyan adalah Hitori Gotoh dari Bocchi the Rock! (hak cipta Aki Hamaji/Houbunsha dan Aniplex).
+
+## Pohon karir
+
+`karir.html` berisi 12 karir dan skill yang perlu dipelajari. Di `data/karir.js`, tiap karir punya `jalur` berisi lima tahap (sesuai `TAHAP`), dan isinya id skill dari `data/karir-1.js` atau `data/karir-2.js`. Id yang sama boleh dipakai beberapa karir, dan centangnya ikut terhitung di semuanya. Karir baru juga perlu ikon di `IKON` dan posisi buah di `SUSUNAN` pada `karir.js`.
+
+Centang pengunjung disimpan di browser masing-masing menurut urutan `poin`. Tambahkan poin baru di akhir daftar supaya centang lama tidak bergeser.
 
 ## Kontribusi
 

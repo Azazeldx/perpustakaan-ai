@@ -214,6 +214,38 @@ for (const k of TIER_STACK) {
     if (p.logo) cekLogo(p.nama, Object.hasOwn(logo, p.logo) ? logo[p.logo] : p.logo);
   }
 }
+const { SKILL, TAHAP, KARIR, KUIS } = vm.runInNewContext(`${["karir.js", "karir-1.js", "karir-2.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ SKILL, TAHAP, KARIR, KUIS })`);
+const tampilanKarir = readFileSync(new URL("karir.js", import.meta.url), "utf8");
+const skillTerpakai = new Set();
+for (const [id, k] of Object.entries(KARIR)) {
+  const di = `KARIR "${id}"`;
+  cekTeks(di, k, ["nama", "rumpun", "ringkas", "harian", "cocok"]);
+  assert.equal(k.jalur.length, TAHAP.length, `${di}: jalur harus berisi ${TAHAP.length} tahap`);
+  const skill = k.jalur.flat();
+  assert.equal(new Set(skill).size, skill.length, `${di}: ada skill yang dobel`);
+  for (const s of skill) {
+    assert.ok(Object.hasOwn(SKILL, s), `${di}: skill "${s}" belum ditulis`);
+    skillTerpakai.add(s);
+  }
+  assert.ok(tampilanKarir.includes(`"${k.rumpun}": "`), `${di}: rumpun "${k.rumpun}" belum punya warna di karir.js`);
+  assert.equal(tampilanKarir.match(new RegExp(`(?<=[{,\\n]\\s*)"?${id}"?: [\\["]`, "g"))?.length, 3, `${di}: butuh satu ikon dan dua posisi buah di karir.js`);
+}
+for (const [id, s] of Object.entries(SKILL)) {
+  const di = `SKILL "${id}"`;
+  assert.ok(skillTerpakai.has(id), `${di}: tidak dipakai karir mana pun`);
+  cekTeks(di, s, ["nama", "inti", "latihan"]);
+  cekDaftarTeks(di, s, "poin");
+  assert.ok(Array.isArray(s.belajar) && s.belajar.length, `${di}: "belajar" belum diisi`);
+  for (const b of s.belajar) {
+    cekTeks(di, b, ["nama", "url"]);
+    assert.match(b.url, /^https:\/\//, `${di}: url harus diawali https://`);
+  }
+}
+for (const { tanya, pilihan } of KUIS) {
+  for (const p of pilihan) for (const k of p.untuk) assert.ok(Object.hasOwn(KARIR, k), `KUIS "${tanya}": karir "${k}" tidak ada`);
+}
+console.log(`KARIR: ${Object.keys(KARIR).length} oke`);
+console.log(`SKILL: ${skillTerpakai.size} oke`);
 console.log(`TIER_STACK: ${TIER_STACK.length} oke`);
 console.log(`BENCHMARK: ${Object.keys(data.BENCHMARK).length} oke`);
 console.log(`DETAIL: ${Object.keys(data.DETAIL).length} oke`);
