@@ -98,7 +98,7 @@ function terapkanKecepatan(panggung) {
 function putar(panggung, jalankan = gerak) {
   const { nama, html, css, js } = panggung.entri;
   const premium = panggung.classList.contains("panggung-premium");
-  const dasar = premium ? ":host{display:block}.layar{overscroll-behavior:contain}" : "";
+  const dasar = premium ? ":host{display:block}.layar{overscroll-behavior:contain}@media(hover:hover) and (pointer:fine){.layar::-webkit-scrollbar{width:10px;height:10px}.layar::-webkit-scrollbar-track{background:transparent}.layar::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:10px;background:#8fa59d content-box}.layar::-webkit-scrollbar-thumb:hover{background-color:#0f6b5c}}" : "";
   const gaya = el("style", { textContent: `${dasar}*{box-sizing:border-box}${css}` });
   const isi = el("template", { innerHTML: html });
   panggung.shadowRoot.replaceChildren(gaya, isi.content.cloneNode(true));
@@ -868,21 +868,44 @@ function kartuReferensi(r) {
       el("a", { href: `#premium/${encodeURIComponent(r.mirip)}`, textContent: `Demo ${r.mirip}` })));
 }
 
+addEventListener("message", ({ origin, source, data }) => {
+  if (origin !== "https://www.instagram.com" || typeof data !== "string") return;
+  let pesan;
+  try { pesan = JSON.parse(data); } catch { return; }
+  const tinggi = pesan?.type === "MEASURE" && Number(pesan.details?.height);
+  if (!(tinggi > 0)) return;
+  const bingkai = [...document.querySelectorAll(".layar iframe")].find((f) => f.contentWindow === source);
+  if (bingkai) bingkai.style.height = `${tinggi}px`;
+});
+
+let pernahDiputar = false;
+
+function hentikanVideo(semua) {
+  if (!pernahDiputar) return;
+  for (const bingkai of document.querySelectorAll(".layar iframe")) {
+    if (!bingkai.style.height || (!semua && bingkai.checkVisibility())) continue;
+    const baru = bingkai.cloneNode();
+    baru.style.height = "";
+    bingkai.replaceWith(baru);
+  }
+  if (semua) pernahDiputar = false;
+}
+
+window.addEventListener("blur", () => setTimeout(() => {
+  if (document.activeElement?.matches(".layar iframe")) pernahDiputar = true;
+}));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hentikanVideo(true);
+});
+
 function kartuVideo(v) {
-  const layar = el("div", { className: "layar" });
-  const muat = el("button", { type: "button", className: "tombol", textContent: "Tampilkan video" });
-  muat.setAttribute("aria-label", `Tampilkan video ${v.judul}`);
-  muat.onclick = () => {
-    const alamat = new URL(v.url);
-    layar.replaceChildren(el("iframe", {
-      src: `https://www.instagram.com${alamat.pathname.replace(/\/?$/, "/")}embed/`,
-      title: v.judul,
-      allowFullscreen: true,
-    }));
-  };
-  layar.append(muat);
   return el("article", { className: "motion" },
-    layar,
+    el("div", { className: "layar" }, el("iframe", {
+      loading: "lazy",
+      title: v.judul,
+      allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
+      src: `https://www.instagram.com${new URL(v.url).pathname.replace(/\/?$/, "/")}embed/`,
+    })),
     el("h2", { textContent: v.judul }),
     el("p", { textContent: v.catatan }),
     ...(v.poin ? [el("details", {}, el("summary", { textContent: `Isi lengkap (${v.poin.length})` }),
@@ -1004,6 +1027,7 @@ function saring() {
     : !aktif.data.length ? (aktif === BAGIAN.video ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini." : "Belum ada isi.")
     : tampil ? `${tampil} dari ${aktif.data.length} ditampilkan`
     : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
+  hentikanVideo(false);
 }
 
 function animasikanMasuk() {
@@ -1096,6 +1120,42 @@ document.querySelectorAll("input[name=kecepatan]").forEach((input) => input.addE
     if (panggung.shadowRoot.firstChild) terapkanKecepatan(panggung);
   }
 }));
+const penggeser = $("penggeser");
+
+function aturSisi(lebar) {
+  const nilai = Math.round(Math.min(420, Math.max(220, Number(lebar) || 248)));
+  document.body.style.setProperty("--sisi", `${nilai}px`);
+  penggeser.setAttribute("aria-valuenow", nilai);
+}
+
+function simpanSisi(lebar) {
+  aturSisi(lebar);
+  try { localStorage.setItem("lebar-sisi", penggeser.getAttribute("aria-valuenow")); } catch {}
+}
+
+try { aturSisi(localStorage.getItem("lebar-sisi")); } catch { aturSisi(); }
+penggeser.onpointerdown = (e) => {
+  if (e.button) return;
+  penggeser.setPointerCapture(e.pointerId);
+  penggeser.classList.add("aktif");
+};
+penggeser.onpointermove = (e) => {
+  if (penggeser.classList.contains("aktif")) aturSisi(e.clientX);
+};
+penggeser.onlostpointercapture = () => {
+  penggeser.classList.remove("aktif");
+  simpanSisi(penggeser.getAttribute("aria-valuenow"));
+};
+penggeser.onmousedown = (e) => e.preventDefault();
+penggeser.ondblclick = () => simpanSisi(248);
+penggeser.onkeydown = (e) => {
+  const kini = Number(penggeser.getAttribute("aria-valuenow"));
+  const tujuan = { ArrowLeft: kini - 16, ArrowRight: kini + 16, Home: 220, End: 420 }[e.key];
+  if (tujuan === undefined) return;
+  e.preventDefault();
+  simpanSisi(tujuan);
+};
+
 $("cari").oninput = saring;
 $("nav").onclick = $("panel").onclick = (e) => {
   if (e.target.closest("a")) e.currentTarget.hidePopover?.();

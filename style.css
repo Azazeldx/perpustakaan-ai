@@ -16,7 +16,8 @@
 
 body {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  --lebar-sisi: min(var(--sisi, 248px), 40vw);
+  grid-template-columns: var(--lebar-sisi) minmax(0, 1fr);
   min-height: 100dvh;
   margin: 0;
   background: var(--ground);
@@ -51,6 +52,53 @@ h3 { font-size: 14px; font-weight: 600; }
   font-weight: 700;
 }
 .merek svg { color: var(--accent); }
+#penggeser {
+  position: fixed;
+  inset: 0 auto 0 calc(var(--lebar-sisi) - 2px);
+  z-index: 2;
+  width: 12px;
+  outline: none;
+  cursor: col-resize;
+  touch-action: none;
+}
+#penggeser::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+#penggeser::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 20px);
+  left: -1px;
+  width: 4px;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--control);
+  transition: background 150ms;
+}
+#penggeser:is(:hover, :focus-visible, .aktif)::before { opacity: 1; }
+#penggeser:is(:hover, :focus-visible, .aktif)::after { background: var(--accent); }
+body:has(#penggeser.aktif) { cursor: col-resize; user-select: none; }
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 10px; background: var(--control) content-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+  pre::-webkit-scrollbar-thumb { background-color: #5d7a72; }
+  pre::-webkit-scrollbar-thumb:hover { background-color: #9fc4b9; }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
+  }
+  @media (min-width: 761px) {
+    .sisi { padding-right: 2px; scrollbar-gutter: stable; }
+    .sisi:not(:hover, :focus-within)::-webkit-scrollbar-thumb { background-color: var(--border); }
+  }
+}
 .burger { display: none; }
 nav {
   position: static;
@@ -177,7 +225,7 @@ main { width: 100%; max-width: 1120px; margin-inline: auto; padding: 32px 40px 6
 }
 .panggung { height: 190px; overflow: hidden; }
 .layar { min-height: 190px; }
-.layar iframe { width: 100%; height: 620px; border: 0; background: #fff; }
+.layar iframe { width: 100%; height: 565px; border: 0; background: #fff; }
 .motion ol { margin: 0; padding-left: 28px; font-size: 14px; }
 .tangkapan { display: block; margin: 0 -16px 16px; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
 .tangkapan img { display: block; width: 100%; height: auto; }
@@ -409,6 +457,7 @@ body.dialog-buka { overflow: hidden; }
 
 @media (max-width: 760px) {
   body { display: block; }
+  #penggeser { display: none; }
   .sisi {
     z-index: 2;
     display: flex;
