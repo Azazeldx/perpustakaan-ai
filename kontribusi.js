@@ -180,12 +180,60 @@ function tampilkanAkun() {
   }));
 }
 
+const contoh = [
+  ["Trik ganti URL GitHub", "Ganti bagian github.com di alamat repo untuk memahami isinya lebih cepat."],
+  ["Jangan simpan upload file sebagai base64", "Simpan filenya di object storage seperti S3, database cukup mencatat alamatnya."],
+  ["Cara menang hackathon", "Pakai stack sederhana, cari ide sebelum hari lomba, dan siapkan pitch yang langsung menjelaskan masalahnya."],
+];
+let urutanContoh = 0;
+
+function isiPratinjau(judul, teks, lampiran = "") {
+  document.querySelector("#pratinjau-judul").textContent = judul;
+  document.querySelector("#pratinjau-teks").textContent = teks;
+  document.querySelector("#pratinjau-lampiran").textContent = lampiran;
+}
+
+function perbaruiPratinjau() {
+  const lampiran = [formEl.link.value.trim(), ...Array.from(berkasEl.files, file => file.name)].filter(Boolean).join(", ");
+  isiPratinjau(formEl.judul.value.trim() || "Judul kirimanmu", formEl.teks.value.trim() || "Mulai mengetik di form, isinya langsung muncul di sini.", lampiran);
+}
+
+function pakaiPratinjauSendiri() {
+  const metadata = pengguna.user_metadata || {};
+  const foto = document.querySelector("#pratinjau-foto");
+  foto.src = urlAman(metadata.avatar_url);
+  foto.hidden = !urlAman(metadata.avatar_url);
+  document.querySelector("#pratinjau-nama").textContent = `Dibagikan oleh ${metadata.full_name || metadata.name || "kamu"}`;
+  document.querySelector("#contoh-lain").hidden = true;
+  document.querySelector("#ket-pratinjau").hidden = false;
+  perbaruiPratinjau();
+}
+
+document.querySelector("#contoh-lain").addEventListener("click", () => {
+  urutanContoh = (urutanContoh + 1) % contoh.length;
+  isiPratinjau(...contoh[urutanContoh]);
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    document.querySelector("#pratinjau").animate([{ opacity: 0, translate: "40px 24px", rotate: "8deg" }, { opacity: 1, translate: "0 0", rotate: "-2deg" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  }
+});
+
 function tampilkanLogin() {
-  akunEl.replaceChildren(elemen("h2", "Masuk dulu"), elemen("p", "Pakai akun Google untuk mengirim kontribusi."));
-  akunEl.append(tombol("Masuk dengan Google", async () => {
+  const masuk = tombol("Masuk dengan Google", async () => {
     const { error } = await klien.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
     if (error) pesan(pesanError(error), true);
-  }));
+  });
+  masuk.classList.add("masuk-google");
+  masuk.prepend(document.querySelector("#logo-google").content.cloneNode(true));
+  const daftar = elemen("dl", undefined, "bisa-dikirim");
+  for (const [nama, isi] of [["Teks", "Tips, catatan, atau pengalamanmu sendiri."], ["Link", "Repo, situs keren, atau video Instagram."], ["File", "Maksimal 3 file PDF, TXT, atau Word, 10 MB per file."]]) {
+    daftar.append(elemen("dt", nama), elemen("dd", isi));
+  }
+  akunEl.replaceChildren(
+    elemen("h2", "Masuk dulu", "judul-besar"),
+    elemen("p", "Nama dan fotomu ikut otomatis dari akun Google. Emailmu cuma bisa dilihat admin.", "pengantar"),
+    masuk,
+    elemen("h3", "Yang bisa kamu kirim"),
+    daftar);
 }
 
 async function kirim(event) {
@@ -227,6 +275,7 @@ async function kirim(event) {
     if (error) throw error;
     formEl.reset();
     berkasTersimpan = [];
+    perbaruiPratinjau();
     pesan("Kontribusimu sudah dikirim.");
     await muatUlang();
   } catch (error) {
@@ -247,6 +296,7 @@ async function mulai() {
   pengguna = data.session?.user;
   if (!pengguna) return tampilkanLogin();
   tampilkanAkun();
+  pakaiPratinjauSendiri();
   formulirEl.hidden = false;
   daftarEl.hidden = false;
   daftarJudulEl.textContent = "Kiriman kamu";
@@ -260,6 +310,7 @@ async function mulai() {
 }
 
 formEl.addEventListener("submit", kirim);
+formEl.addEventListener("input", perbaruiPratinjau);
 muatLagiEl.addEventListener("click", muatKiriman);
 filterEl.addEventListener("change", event => {
   statusFilter = event.target.value;

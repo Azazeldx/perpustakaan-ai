@@ -3,101 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Perpustakaan AI</title>
-  <meta name="description" content="Koleksi motion CSS, komponen antarmuka, referensi website, repo AI, rekomendasi model, tier list, library, vendor, tech stack, hosting, dan video tips.">
-  <meta name="theme-color" content="#f6faf8">
+  <script>if (location.hash && !['#isi', '#kontributor'].includes(location.hash)) location.replace('koleksi.html' + location.hash)</script>
+  <title>Perpustakaan AI, koleksi bareng teman</title>
+  <meta name="description" content="Koleksi motion CSS, komponen, repo AI, dan video tips yang dikumpulkan bareng teman.">
+  <meta name="theme-color" content="#0f6b5c">
+  <meta property="og:title" content="Perpustakaan AI, koleksi bareng teman">
+  <meta property="og:description" content="Koleksi motion CSS, komponen, repo AI, dan video tips yang dikumpulkan bareng teman.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f6b5c'%3E%3Cpath d='M3 3h5v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-  <script>try { document.body.classList.toggle("ringkas", localStorage.getItem("sidebar") === "ringkas"); } catch {}</script>
-  <header class="sisi">
-    <p class="merek">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 3h5v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z"/></svg>
-      Perpustakaan AI
-    </p>
-    <button type="button" class="burger" popovertarget="nav" aria-label="Menu">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <button type="button" id="lipat" aria-controls="nav">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/><path class="panah" d="M16 9l-3 3 3 3"/></svg>
-    </button>
-    <nav aria-label="Bagian" id="nav" popover></nav>
-  </header>
   <main>
-    <div class="kepala">
-      <h1 id="judul" tabindex="-1"></h1>
-      <button type="button" id="gerak" class="tombol"></button>
-      <p id="intro"></p>
-    </div>
-    <div class="alat">
-      <input type="search" id="cari" aria-label="Cari di semua bagian" placeholder="Cari" autocomplete="off">
-      <button type="button" id="kategori" class="tombol" popovertarget="panel"></button>
-    </div>
-    <div id="panel" popover role="dialog" aria-labelledby="judul-panel">
-      <button type="button" class="pegangan" aria-label="Perbesar" aria-expanded="false"></button>
-      <h2 id="judul-panel">Kategori</h2>
-      <div id="opsi"></div>
-    </div>
-    <div class="info">
-      <p id="jumlah" role="status"></p>
-      <fieldset id="kecepatan" class="segmen" hidden>
-        <legend>Kecepatan</legend>
-        <label><input type="radio" name="kecepatan" value="0.25">0,25x</label>
-        <label><input type="radio" name="kecepatan" value="0.5">0,5x</label>
-        <label><input type="radio" name="kecepatan" value="1" checked>1x</label>
-        <label><input type="radio" name="kecepatan" value="2">2x</label>
-      </fieldset>
-    </div>
-    <fieldset id="pengirim" class="segmen" hidden>
-      <legend>Dari</legend>
-    </fieldset>
-    <div id="isi"></div>
-    <dialog id="detail" closedby="any" aria-labelledby="judul-detail">
-      <button type="button" class="tombol" id="tutup-detail">Tutup</button>
-      <button type="button" class="pegangan" aria-label="Perbesar" aria-expanded="false"></button>
-      <div id="isi-detail"></div>
-    </dialog>
-    <dialog id="premium-penuh" aria-labelledby="judul-premium">
-      <div class="bilah-penuh">
-        <strong id="judul-premium"></strong>
-        <button type="button" class="tombol" id="tutup-premium">Tutup</button>
+    <section class="hero" aria-labelledby="judul">
+      <nav class="hero-nav"><a href="#isi">Isi koleksi</a><a href="#kontributor">Jadi kontributor</a></nav>
+      <div class="hero-center">
+        <h1 id="judul" aria-label="Perpustakaan AI"><span class="judul-perpustakaan">Perpustakaan</span> <span class="judul-ai">AI</span></h1>
+        <div class="gerak" role="group" aria-label="Coba gerakan judul">
+          <div class="gerak-tombol">
+            <button type="button" data-motion="fade-up" aria-pressed="true">Fade up</button>
+            <button type="button" data-motion="wave" aria-pressed="false">Huruf bergelombang</button>
+            <button type="button" data-motion="shake" aria-pressed="false">Goyang salah</button>
+            <button type="button" data-motion="blur" aria-pressed="false">Fokus dari blur</button>
+            <button type="button" data-motion="flip" aria-pressed="false">Balik masuk</button>
+          </div>
+          <p class="gerak-status" role="status">Judulnya memakai Fade up. <a href="koleksi.html#motion/Masuk">Ambil kodenya</a></p>
+        </div>
       </div>
-      <div id="isi-premium" class="panggung-premium"></div>
-    </dialog>
-    <noscript>Halaman ini butuh JavaScript untuk menampilkan koleksi.</noscript>
+      <div class="hero-bottom"><p>Koleksi motion CSS, komponen, repo AI, dan video tips yang dikumpulkan bareng teman. Lihat contohnya, coba, lalu salin.</p><a class="button light" href="koleksi.html">Buka koleksi</a></div>
+    </section>
+
+    <section class="isi section" id="isi" aria-labelledby="isi-title">
+      <h2 id="isi-title">Isi koleksinya</h2>
+      <div class="isi-groups">
+        <div class="isi-group"><h3>Desain</h3><div class="isi-links"><a href="koleksi.html#motion"><strong>Motion CSS</strong><span>Gerakan kecil yang kodenya bisa disalin</span></a><a href="koleksi.html#premium"><strong>Premium</strong><span>Animasi ala situs produk besar, lengkap dengan prompt</span></a><a href="koleksi.html#komponen"><strong>Komponen</strong><span>Bagian antarmuka yang bisa dicoba dan diedit</span></a><a href="koleksi.html#referensi"><strong>Referensi</strong><span>Situs keren dan apa yang bisa ditiru</span></a></div></div>
+        <div class="isi-group"><h3>AI</h3><div class="isi-links"><a href="koleksi.html#pilih-ai"><strong>Pilih AI</strong><span>Model yang cocok untuk tiap kebutuhan</span></a><a href="koleksi.html#tier"><strong>Tier list</strong><span>Peringkat model, harness, dan tech stack</span></a><a href="koleksi.html#repo"><strong>Repo</strong><span>Cara pasang, cara pakai, dan kapan dilewati</span></a><a href="koleksi.html#harness"><strong>Harness dan extension</strong><span>Aplikasi untuk menjalankan AI agent</span></a><a href="koleksi.html#video"><strong>Video</strong><span>Tips dari Instagram, sudah dirangkum</span></a></div></div>
+        <div class="isi-group"><h3>Bangun web</h3><div class="isi-links"><a href="koleksi.html#library"><strong>Library</strong><span>Paket siap pakai dengan contoh</span></a><a href="koleksi.html#stack"><strong>Tech stack</strong><span>Kombinasi yang saling cocok</span></a><a href="koleksi.html#hosting"><strong>Hosting dan vendor</strong><span>Tempat menaruh web dan kisaran biayanya</span></a></div></div>
+      </div>
+    </section>
+
+    <section class="contoh section" aria-labelledby="contoh-title">
+      <div class="contoh-intro"><h2 id="contoh-title">Lihat, coba, salin</h2><p>Contohnya jalan langsung di halaman, bukan cuma gambar. Ubah kodenya, lihat hasilnya, lalu salin ke projectmu.</p></div>
+      <div class="contoh-grid">
+        <figure><a href="koleksi.html#motion"><img src="landing/motion.webp" alt="Contoh gerakan motion CSS pada tampilan antarmuka" width="1280" height="800" loading="lazy"></a><figcaption>Motion CSS</figcaption></figure>
+        <figure><a href="koleksi.html#komponen"><img src="landing/komponen.webp" alt="Contoh komponen antarmuka yang bisa diedit" width="1280" height="800" loading="lazy"></a><figcaption>Komponen</figcaption></figure>
+        <figure><a href="koleksi.html#referensi"><img src="landing/referensi.webp" alt="Referensi website dengan detail visual yang bisa ditiru" width="1280" height="800" loading="lazy"></a><figcaption>Referensi website</figcaption></figure>
+        <figure><a href="koleksi.html#tier"><img src="landing/tier.webp" alt="Contoh tier list model AI" width="1280" height="800" loading="lazy"></a><figcaption>Tier list</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="kontributor section" id="kontributor" aria-labelledby="kontributor-title">
+      <h2 id="kontributor-title">Tahu sesuatu? Kirim aja.</h2>
+      <div class="kontributor-grid"><div><p class="kontributor-lead">Nggak perlu bisa ngoding. Tulis yang kamu tahu, nanti kami yang rapikan jadi halaman.</p><ol><li><strong>Masuk pakai Google</strong><span>Nama dan fotomu ikut otomatis.</span></li><li><strong>Tulis atau upload</strong><span>Teks, link, atau maksimal 3 file PDF, TXT, atau Word.</span></li><li><strong>Dicek dulu, baru tampil</strong><span>Kirimanmu tidak langsung muncul. Emailmu cuma bisa dilihat admin.</span></li></ol><a class="button dark" href="kontribusi.html">Jadi kontributor</a></div><div class="orang"><h3>Yang sudah ikut</h3><div class="orang-list"><div><img src="foto/hu-tao.webp" alt="" width="96" height="96"><strong>Dimas</strong></div><div><img src="foto/bocchi.webp" alt="" width="96" height="96"><strong>Sufyan</strong></div><a href="kontribusi.html" aria-label="Kamu?"><span>+</span><strong>Kamu?</strong></a></div></div></div>
+    </section>
   </main>
-  <script src="data/motion.js"></script>
-  <script src="data/alat.js"></script>
-  <script src="data/repo-1.js"></script>
-  <script src="data/repo-2.js"></script>
-  <script src="data/repo-3.js"></script>
-  <script src="data/repo-4.js"></script>
-  <script src="data/guna.js"></script>
-  <script src="data/guna-1.js"></script>
-  <script src="data/guna-2.js"></script>
-  <script src="data/guna-3.js"></script>
-  <script src="data/guna-4.js"></script>
-  <script src="data/agent.js"></script>
-  <script src="data/status.js"></script>
-  <script src="data/opini.js"></script>
-  <script src="data/kontributor.js"></script>
-  <script src="data/logo.js"></script>
-  <script src="data/tier.js"></script>
-  <script src="data/tier-stack.js"></script>
-  <script src="data/benchmark.js"></script>
-  <script src="data/model.js"></script>
-  <script src="data/pilihan.js"></script>
-  <script src="data/library.js"></script>
-  <script src="data/vendor.js"></script>
-  <script src="data/stack.js"></script>
-  <script src="data/hosting.js"></script>
-  <script src="data/kasus.js"></script>
-  <script src="data/video.js"></script>
-  <script src="data/referensi.js"></script>
-  <script src="app.js"></script>
+  <footer><div class="footer-links"><a href="koleksi.html">Buka koleksi</a><a href="kontribusi.html">Kontribusi</a><a href="https://github.com/Azazeldx/perpustakaan-ai">GitHub</a></div><p class="kredit">Hu Tao milik HoYoverse. Hitori Gotoh milik Aki Hamaji, Houbunsha, dan Aniplex. Tangkapan layar situs milik pemiliknya masing-masing.</p><div class="footer-title" aria-hidden="true">Perpustakaan AI</div></footer>
+  <script src="landing.js" defer></script>
 </body>
 </html>

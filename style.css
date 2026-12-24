@@ -48,7 +48,9 @@ h3 { font-size: 14px; font-weight: 600; }
   gap: 10px;
   margin-bottom: 24px;
   padding-inline: 12px;
+  color: inherit;
   font-weight: 700;
+  text-decoration: none;
 }
 .merek svg { color: var(--accent); }
 #lipat {

@@ -1,6 +1,6 @@
 # Perpustakaan AI
 
-Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI, Pilih AI, tier list, extension, harness, library, vendor, tech stack, hosting, dan video tips. Buka `index.html` langsung tanpa build atau database.
+Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI, Pilih AI, tier list, extension, harness, library, vendor, tech stack, hosting, dan video tips. `index.html` adalah halaman depan dan koleksinya ada di `koleksi.html`. Keduanya bisa dibuka langsung tanpa build atau database. Gambar contoh halaman depan ada di folder `landing/`.
 
 ## Nambah isi
 

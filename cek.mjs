@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import vm from "node:vm";
 
 const folderData = new URL("data/", import.meta.url);
-const halaman = readFileSync(new URL("index.html", import.meta.url), "utf8");
+const halaman = readFileSync(new URL("koleksi.html", import.meta.url), "utf8");
 assert.doesNotMatch(halaman, /<script\b[^>]*\bsrc=["']data\/(?:premium|komponen|demo)(?:-\d+)?\.js["']/,
   "Data Premium, Komponen, dan demo Library harus dimuat belakangan");
 const berkas = readdirSync(folderData).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
