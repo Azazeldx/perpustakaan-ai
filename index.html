@@ -44,7 +44,7 @@
     </div>
     <div class="info">
       <p id="jumlah" role="status"></p>
-      <fieldset id="kecepatan" hidden>
+      <fieldset id="kecepatan" class="segmen" hidden>
         <legend>Kecepatan</legend>
         <label><input type="radio" name="kecepatan" value="0.25">0,25x</label>
         <label><input type="radio" name="kecepatan" value="0.5">0,5x</label>
@@ -52,6 +52,9 @@
         <label><input type="radio" name="kecepatan" value="2">2x</label>
       </fieldset>
     </div>
+    <fieldset id="pengirim" class="segmen" hidden>
+      <legend>Dari</legend>
+    </fieldset>
     <div id="isi"></div>
     <dialog id="detail" closedby="any" aria-labelledby="judul-detail">
       <button type="button" class="tombol" id="tutup-detail">Tutup</button>

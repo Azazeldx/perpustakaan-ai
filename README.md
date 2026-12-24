@@ -45,7 +45,7 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 },
 ```
 
-`dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Ketik nama pengirim di kotak pencarian untuk menyaring videonya. Foto Dimas adalah ikon Hu Tao dari Genshin Impact, hak ciptanya milik HoYoverse.
+`dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Tombol filter di halaman Video dibuat otomatis dari `PENGIRIM`. Foto Dimas adalah ikon Hu Tao dari Genshin Impact (hak cipta HoYoverse), foto Sufyan adalah Hitori Gotoh dari Bocchi the Rock! (hak cipta Aki Hamaji/Houbunsha dan Aniplex).
 
 Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI). Untuk tabel "Bisa dipakai di mana", isi `AGENT` di `data/agent.js` dengan nama repo persis seperti di katalog dan daftar aplikasi yang disebut di README repo itu.
 

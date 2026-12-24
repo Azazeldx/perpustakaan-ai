@@ -39,6 +39,7 @@ let aktif;
 let kategori = "";
 const gerakTerbatas = matchMedia("(prefers-reduced-motion: reduce)");
 let gerak = !gerakTerbatas.matches;
+let pengirim = "";
 
 function el(tag, props = {}, ...anak) {
   const node = Object.assign(document.createElement(tag), props);
@@ -1022,7 +1023,8 @@ function saring() {
   const lain = [];
   for (const b of Object.values(BAGIAN)) {
     if (!b.item) continue;
-    const cocok = b.item.filter((i) => kata.every((k) => i.teks.includes(k)));
+    const dari = b === aktif && b === BAGIAN.video ? pengirim : "";
+    const cocok = b.item.filter((i) => (!dari || i.data.dari === dari) && kata.every((k) => i.teks.includes(k)));
     b.angka.textContent = cocok.length;
     if (b !== aktif) {
       if (cocok.length) lain.push(`${b.label} (${cocok.length})`);
@@ -1043,6 +1045,7 @@ function saring() {
     !aktif.item ? (aktif.gagal ? "Gagal memuat. Cek koneksi." : "Memuat...")
     : !aktif.data.length ? (aktif === BAGIAN.video ? "Belum ada isi. Kirim link reel pertama untuk mulai mengisi rak ini." : "Belum ada isi.")
     : tampil ? `${tampil} dari ${aktif.data.length} ditampilkan`
+    : aktif === BAGIAN.video && pengirim && !VIDEO.some((v) => v.dari === pengirim) ? `Belum ada video dari ${pengirim}.`
     : `Tidak ada yang cocok di ${kategori || aktif.judul}. ${lain.length ? `Di bagian lain ada: ${lain.join(", ")}.` : "Coba kata lain."}`;
   hentikanVideo(false);
 }
@@ -1095,6 +1098,7 @@ function buka() {
   $("judul").textContent = aktif.judul;
   $("intro").textContent = aktif.intro;
   $("gerak").hidden = $("kecepatan").hidden = !aktif.item || (aktif !== BAGIAN.motion && aktif.kartu !== kartuPremium);
+  $("pengirim").hidden = aktif !== BAGIAN.video;
   document.title = `${aktif.judul} | Perpustakaan AI`;
   saring();
   if (tujuan?.node.hidden) {
@@ -1137,6 +1141,11 @@ document.querySelectorAll("input[name=kecepatan]").forEach((input) => input.addE
     if (panggung.shadowRoot.firstChild) terapkanKecepatan(panggung);
   }
 }));
+$("pengirim").append(...["", ...Object.keys(PENGIRIM)].map((nama) => el("label", {},
+  el("input", { type: "radio", name: "pengirim", value: nama, checked: !nama, onchange: () => {
+    pengirim = nama;
+    saring();
+  } }), nama || "Semua")));
 function lipatSisi(ringkas) {
   document.body.classList.toggle("ringkas", ringkas);
   const nama = ringkas ? "Buka sidebar" : "Lipat sidebar";

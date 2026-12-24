@@ -1,4 +1,4 @@
-const PENGIRIM = { Dimas: "hu-tao.webp", Sufyan: "" };
+const PENGIRIM = { Dimas: "hu-tao.webp", Sufyan: "bocchi.webp" };
 
 const VIDEO = [
   {
