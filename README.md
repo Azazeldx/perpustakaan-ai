@@ -47,6 +47,14 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 
 `dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Tombol filter di halaman Video dibuat otomatis dari `PENGIRIM`. Foto Dimas adalah ikon Hu Tao dari Genshin Impact (hak cipta HoYoverse), foto Sufyan adalah Hitori Gotoh dari Bocchi the Rock! (hak cipta Aki Hamaji/Houbunsha dan Aniplex).
 
+## Kontribusi
+
+Teman yang mau menyumbang isi bisa membuka `kontribusi.html`, masuk dengan Google, lalu mengirim teks, link, atau berkas. Kiriman tidak langsung tampil: admin membacanya di halaman yang sama, menekan **Salin untuk AI**, lalu isinya dimasukkan ke `data/`. Aturan database dan penyimpanan ada di `supabase/kontribusi.sql`. Daftar email admin hanya ada di tabel `private.admin`, jangan ditulis di repo ini.
+
+Proyek gratis Supabase dijeda kalau sepi sekitar seminggu. Kalau login atau kirim gagal, aktifkan lagi dari dashboard.
+
+## Catatan data
+
 Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI). Untuk tabel "Bisa dipakai di mana", isi `AGENT` di `data/agent.js` dengan nama repo persis seperti di katalog dan daftar aplikasi yang disebut di README repo itu.
 
 Jalankan `node perbarui.mjs` untuk memperbarui `data/status.js`. Jumlah bintang dan tanggal cek dari file itu juga dipakai untuk membuat tier Repo skill. Tanggal papan Model AI dan Harness ada di `PAPAN`.
