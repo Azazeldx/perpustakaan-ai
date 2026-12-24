@@ -53,12 +53,15 @@ begin
   ) then
     return false;
   end if;
-  perform pg_advisory_xact_lock(hashtextextended(uid::text, 1));
+  perform pg_advisory_xact_lock(hashtextextended('kiriman', 1));
   return (
-    select count(*) < 15 from storage.objects o
+    select count(*) filter (
+        where storage.foldername(o.name) = array[uid::text]
+          and o.created_at > now() - interval '1 day'
+      ) < 6
+      and coalesce(sum(coalesce((o.metadata ->> 'size')::bigint, 10485760)), 0) < 734003200
+    from storage.objects o
     where o.bucket_id = 'kiriman'
-      and storage.foldername(o.name) = array[uid::text]
-      and o.created_at > now() - interval '1 day'
   );
 end;
 $$;
