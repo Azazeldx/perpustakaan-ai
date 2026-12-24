@@ -1,6 +1,6 @@
 # Perpustakaan AI
 
-Koleksi motion CSS, demo Premium, komponen antarmuka, repo AI, Pilih AI, tier list, extension, harness, library, vendor, tech stack, hosting, dan video tips. Buka `index.html` langsung tanpa build atau database.
+Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI, Pilih AI, tier list, extension, harness, library, vendor, tech stack, hosting, dan video tips. Buka `index.html` langsung tanpa build atau database.
 
 ## Nambah isi
 
@@ -22,6 +22,7 @@ Koleksi motion CSS, demo Premium, komponen antarmuka, repo AI, Pilih AI, tier li
 | Vendor | `data/vendor.js` |
 | Tech stack | `data/stack.js` |
 | Hosting dan contoh nyata | `data/hosting.js` dan `data/kasus.js` |
+| Referensi website | `data/referensi.js`, gambarnya di folder `referensi/` |
 | Video Instagram | `data/video.js` |
 
 1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
@@ -59,6 +60,8 @@ Pakai nama persis dari katalog untuk kunci `GUNA` dan `DEMO`. Setiap entri `DEMO
 Isi `tempat` dan `paket` di `COCOK_HOSTING` dan `KASUS_HOSTING` dengan nama persis dari `HOSTING` agar keduanya tertaut ke kartu penyedia.
 
 Logo ada di folder `logo/`. Isi `logo` pada entri atau petakan nama entri ke nama berkas di `data/logo.js`. Logo model dari [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), logo harness dari [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard). Semua merek milik pemiliknya masing-masing.
+
+Di Referensi, `gambar` adalah nama berkas tangkapan layar 720x450 (WebP) di folder `referensi/`, dan `mirip` diisi nama kategori Premium supaya kartunya menaut ke demo yang mirip. Tangkapan layar dipakai kecil sebagai penunjuk, hak ciptanya tetap milik situs masing-masing. Entri video boleh diberi `poin`, yaitu daftar isi videonya.
 
 Untuk perintah khusus Windows, tambahkan `pasangWindows` di samping `pasang`. Jangan menulis komentar di file kode.
 

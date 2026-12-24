@@ -18,6 +18,7 @@ const BAGIAN = {
   motion: { label: "Motion", ikon: "M3 17c5 0 5-10 9-10s4 10 9 10", judul: "Motion CSS", intro: "Lihat gerakannya, lalu salin kodenya.", data: MOTION, kartu: kartuMotion },
   premium: { label: "Premium", ikon: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z", judul: "Premium", intro: "Animasi ala situs produk besar, lengkap dengan prompt dan kebutuhannya.", berkas: berkasData("premium", 10), ambil: () => PREMIUM, kartu: kartuPremium },
   komponen: { label: "Komponen", ikon: "M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z", judul: "Komponen", intro: "Komponen antarmuka siap pakai, bisa langsung dicoba dan diedit.", berkas: berkasData("komponen", 6), ambil: () => KOMPONEN, kartu: kartuPremium },
+  referensi: { label: "Referensi", ikon: "M3 5h18v14H3zM3 9h18M7 13h5M7 16h8", judul: "Referensi website", intro: "Situs keren untuk ide desain, dan apa yang bisa ditiru.", data: REFERENSI, kartu: kartuReferensi },
   repo: { label: "Repo", ikon: "M6 8v8M18 10c0 4-6 3-11 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
   "pilih-ai": { label: "Pilih AI", ikon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z", judul: "Pilih AI", intro: "AI yang cocok untuk tiap kebutuhan, beserta alasannya.", data: typeof PILIHAN === "undefined" ? [] : PILIHAN, kartu: kartuPilihan, awal: catatanPilihan },
   tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, dan repo skill, diurutkan dari data.", data: [...TIER, ...tierRepo], kartu: kartuTier, susun: papanTier },
@@ -850,6 +851,23 @@ function kartuHosting(h) {
       el("small", { textContent: "Harga dicek 24 Desember 2026, bisa berubah." })));
 }
 
+function kartuReferensi(r) {
+  const gambar = tautan(r.url, "");
+  gambar.className = "tangkapan";
+  gambar.tabIndex = -1;
+  gambar.ariaHidden = "true";
+  gambar.append(el("img", { src: `referensi/${r.gambar}`, alt: "", width: 720, height: 450, loading: "lazy" }));
+  return el("article", { className: "motion referensi" },
+    gambar,
+    el("h2", { textContent: r.nama }),
+    el("p", { textContent: r.alasan }),
+    el("p", { className: "tiru" }, el("strong", { textContent: "Yang bisa ditiru: " }), r.tiru),
+    labelStack(r.teknik),
+    el("p", { className: "aksi-referensi" },
+      tautan(r.url, `Buka ${r.nama}`),
+      el("a", { href: `#premium/${encodeURIComponent(r.mirip)}`, textContent: `Demo ${r.mirip}` })));
+}
+
 function kartuVideo(v) {
   const layar = el("div", { className: "layar" });
   const muat = el("button", { type: "button", className: "tombol", textContent: "Tampilkan video" });
@@ -867,6 +885,8 @@ function kartuVideo(v) {
     layar,
     el("h2", { textContent: v.judul }),
     el("p", { textContent: v.catatan }),
+    ...(v.poin ? [el("details", {}, el("summary", { textContent: `Isi lengkap (${v.poin.length})` }),
+      el("ol", {}, ...v.poin.map((textContent) => el("li", { textContent }))))] : []),
     el("p", {}, `Oleh ${v.kreator}. `, tautan(v.url, "Buka di Instagram")));
 }
 

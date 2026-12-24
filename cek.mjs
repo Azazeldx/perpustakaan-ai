@@ -13,12 +13,12 @@ const kode = [
   ...(berkas.includes("premium.js") ? ["premium.js"] : []), ...premium,
   "komponen.js", ...Array.from({ length: 6 }, (_, i) => `komponen-${i + 1}.js`), "pilihan.js",
   ...["status.js", "opini.js", "kontributor.js", "logo.js"].filter((f) => berkas.includes(f)),
-  "tier.js", "library.js", "vendor.js", "video.js", "benchmark.js", "model.js",
+  "tier.js", "library.js", "vendor.js", "video.js", "referensi.js", "benchmark.js", "model.js",
   "guna.js", "guna-1.js", "guna-2.js", "guna-3.js", "guna-4.js",
   "demo.js", "demo-1.js", "demo-2.js", "demo-3.js", "stack.js", "hosting.js", "kasus.js",
 ].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n");
 const { STATUS: status, OPINI: opini, KONTRIBUTOR: kontributor, LOGO: logo, GUNA, DEMO, COCOK_HOSTING, KASUS_HOSTING, ...data } = vm.runInNewContext(`${kode}\n;({
-  MOTION, REPO, TIER, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
+  MOTION, REPO, TIER, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, REFERENSI, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
   PREMIUM: typeof PREMIUM === "undefined" ? undefined : PREMIUM,
   STATUS: typeof STATUS === "undefined" ? undefined : STATUS,
   OPINI: typeof OPINI === "undefined" ? undefined : OPINI,
@@ -43,7 +43,9 @@ const wajib = {
   EXTENSION: ["nama", "kategori", "url", "fungsi"],
   HARNESS: ["nama", "kategori", "url", "fungsi"],
   VIDEO: ["judul", "kategori", "kreator", "url", "catatan"],
+  REFERENSI: ["nama", "kategori", "url", "gambar", "alasan", "tiru", "mirip"],
 };
+const kategoriPremium = new Set(data.PREMIUM.map((d) => d.kategori));
 
 function teksTerisi(teks) {
   return typeof teks === "string" && teks.trim();
@@ -66,6 +68,11 @@ for (const [bagian, daftar] of Object.entries(data)) {
     if (d.url) assert.match(d.url, /^https:\/\//, `${di}: url harus diawali https://`);
     if (bagian === "VIDEO") {
       assert.match(d.url, /^https:\/\/www\.instagram\.com\/(reel|p)\/[\w-]+\/?(\?.*)?$/, `${di}: pakai link https://www.instagram.com/reel/KODE/`);
+      if (d.poin) cekDaftarTeks(di, d, "poin");
+    } else if (bagian === "REFERENSI") {
+      cekDaftarTeks(di, d, "teknik");
+      assert.ok(kategoriPremium.has(d.mirip), `${di}: "${d.mirip}" bukan kategori Premium`);
+      assert.ok(statSync(new URL(`referensi/${encodeURIComponent(d.gambar)}`, import.meta.url), { throwIfNoEntry: false })?.isFile(), `${di}: gambar "${d.gambar}" tidak ada di folder referensi`);
     } else if (bagian === "PREMIUM" || bagian === "KOMPONEN") {
       assert.ok(["Mudah", "Sedang", "Sulit"].includes(d.tingkat), `${di}: tingkat harus Mudah, Sedang, atau Sulit`);
       assert.equal(typeof d.gulung, "boolean", `${di}: gulung harus boolean`);

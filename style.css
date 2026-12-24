@@ -178,6 +178,14 @@ main { width: 100%; max-width: 1120px; margin-inline: auto; padding: 32px 40px 6
 .panggung { height: 190px; overflow: hidden; }
 .layar { min-height: 190px; }
 .layar iframe { width: 100%; height: 620px; border: 0; background: #fff; }
+.motion ol { margin: 0; padding-left: 28px; font-size: 14px; }
+.tangkapan { display: block; margin: 0 -16px 16px; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
+.tangkapan img { display: block; width: 100%; height: auto; }
+.referensi > .tiru { margin-top: 10px; color: var(--text); }
+.referensi > .label-aplikasi { margin-top: 12px; }
+.aksi-referensi { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.referensi > .aksi-referensi { margin-top: 12px; }
+.aksi-referensi a { padding-block: 6px; }
 .aksi { margin-top: 12px; }
 .aksi:empty { display: none; }
 
