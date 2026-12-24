@@ -227,6 +227,9 @@ main { width: 100%; max-width: 1120px; margin-inline: auto; padding: 32px 40px 6
 .motion ol { margin: 0; padding-left: 28px; font-size: 14px; }
 .tangkapan { display: block; margin: 0 -16px 16px; border-bottom: 1px solid var(--border); background: var(--accent-soft); }
 .tangkapan img { display: block; width: 100%; height: auto; }
+.motion > .pengirim { display: flex; align-items: center; gap: 8px; margin-block: 12px 8px; color: var(--text); font-weight: 500; }
+.pengirim img, .pengirim span { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--border); }
+.pengirim span { display: grid; place-items: center; }
 .referensi > .tiru { margin-top: 10px; color: var(--text); }
 .referensi > .label-aplikasi { margin-top: 12px; }
 .aksi-referensi { display: flex; flex-wrap: wrap; gap: 4px 16px; }

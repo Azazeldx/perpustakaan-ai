@@ -906,6 +906,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) hentikanVideo(true);
 });
 
+function pengirimVideo(nama) {
+  const foto = PENGIRIM[nama];
+  return el("p", { className: "pengirim" },
+    foto ? el("img", { src: `foto/${foto}`, alt: "", width: 32, height: 32, loading: "lazy" })
+      : el("span", { textContent: nama[0], ariaHidden: "true" }),
+    `Dibagikan oleh ${nama}`);
+}
+
 function kartuVideo(v) {
   return el("article", { className: "motion" },
     el("div", { className: "layar" }, el("iframe", {
@@ -914,6 +922,7 @@ function kartuVideo(v) {
       allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
       src: `https://www.instagram.com${new URL(v.url).pathname.replace(/\/?$/, "/")}embed/`,
     })),
+    pengirimVideo(v.dari),
     el("h2", { textContent: v.judul }),
     el("p", { textContent: v.catatan }),
     ...(v.poin ? [el("details", {}, el("summary", { textContent: `Isi lengkap (${v.poin.length})` }),

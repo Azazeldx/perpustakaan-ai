@@ -40,9 +40,12 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
   kategori: "Tips",
   kreator: "@namaakun",
   url: "https://www.instagram.com/reel/KODE/",
+  dari: "Sufyan",
   catatan: "Inti videonya dalam satu atau dua kalimat.",
 },
 ```
+
+`dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Ketik nama pengirim di kotak pencarian untuk menyaring videonya. Foto Dimas adalah ikon Hu Tao dari Genshin Impact, hak ciptanya milik HoYoverse.
 
 Di repo, `jenis` menjelaskan bentuknya (skill, plugin, MCP server, atau CLI). Untuk tabel "Bisa dipakai di mana", isi `AGENT` di `data/agent.js` dengan nama repo persis seperti di katalog dan daftar aplikasi yang disebut di README repo itu.
 

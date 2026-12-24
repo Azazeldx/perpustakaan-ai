@@ -1,9 +1,12 @@
+const PENGIRIM = { Dimas: "hu-tao.webp", Sufyan: "" };
+
 const VIDEO = [
   {
     judul: "8 tips Claude Code dari pembuatnya",
     kategori: "Claude Code",
     kreator: "@toyafounder",
     url: "https://www.instagram.com/reel/Ddj55B3jSbl/",
+    dari: "Dimas",
     catatan: "Mulai dengan tanya jawab soal codebase, taruh CLAUDE.md di folder utama, minta rencana sebelum ngoding, dan kasih test atau screenshot supaya dia bisa mengecek sendiri.",
   },
   {
@@ -11,6 +14,7 @@ const VIDEO = [
     kategori: "Claude Code",
     kreator: "@angelo_patsilivas",
     url: "https://www.instagram.com/reel/Ded2edlBgJy/",
+    dari: "Dimas",
     catatan: "Jalankan beberapa sesi paralel di checkout git terpisah. Tiap Claude salah, catat di CLAUDE.md supaya tidak terulang. Kunci rencana dulu, baru auto-accept.",
   },
   {
@@ -18,6 +22,7 @@ const VIDEO = [
     kategori: "Claude Code",
     kreator: "@ssktechy.ai",
     url: "https://www.instagram.com/reel/DYqeNlSjTv3/",
+    dari: "Dimas",
     catatan: "Plan mode sebelum edit, git worktree untuk kerja paralel, CLAUDE.md untuk konteks tetap, lalu slash command dan subagent untuk review.",
   },
   {
@@ -25,6 +30,7 @@ const VIDEO = [
     kategori: "Desain web",
     kreator: "@ux.kia",
     url: "https://www.instagram.com/reel/Dg1qeYHAcOw/",
+    dari: "Dimas",
     catatan: "Kalau istilah motion di prompt tepat, animasinya terasa didesain. Pakai ease-out untuk elemen masuk dan durasi 150 sampai 250 ms untuk kebanyakan UI.",
     poin: [
       "Shared element: item yang ditekan tumbuh jadi layar berikutnya",
@@ -42,6 +48,7 @@ const VIDEO = [
     kategori: "Desain web",
     kreator: "@fauzanartga",
     url: "https://www.instagram.com/reel/DfwigYkE29E/",
+    dari: "Dimas",
     catatan: "Arahkan Claude memakai tiga library open source supaya detail, gerak, dan warnanya tidak standar.",
     poin: [
       "Motion: animasi modern, dokumentasinya mudah dibaca AI lewat llms.txt",
@@ -54,6 +61,7 @@ const VIDEO = [
     kategori: "Desain web",
     kreator: "@aj.on.ai",
     url: "https://www.instagram.com/reel/DcEJDHBTyPY/",
+    dari: "Dimas",
     catatan: "Daftar ciri situs buatan AI yang bisa langsung ditempel ke Claude atau ChatGPT sebagai larangan. Tidak semuanya selalu buruk, yang bermasalah kalau muncul bersamaan.",
     poin: [
       "Gradien mencolok", "Ikon Lucide", "Latar putih polos", "Warna pelangi", "Drop shadow", "Tiga kartu fitur sejajar", "Emoji", "Liquid glass", "Em dash", "Font Inter, Geist, atau Space Grotesk",
@@ -66,6 +74,7 @@ const VIDEO = [
     kategori: "Desain web",
     kreator: "@rafiul_m",
     url: "https://www.instagram.com/reel/DcoA57UB_xQ/",
+    dari: "Dimas",
     catatan: "Daripada menyuruh AI mendesain dari nol, ambil bagian yang sudah bagus di Aura.build atau 21st.dev, salin kode atau prompt-nya, lalu minta AI menyesuaikan.",
   },
   {
@@ -73,6 +82,7 @@ const VIDEO = [
     kategori: "Desain web",
     kreator: "@bays.digital.official",
     url: "https://www.instagram.com/reel/DZwm7IuxIrK/",
+    dari: "Dimas",
     catatan: "Bagian 3 seri AI slop. Pelajari susunan landing page dan cari istilahnya di The Component Gallery, jadi prompt-nya spesifik dan bukan \"benerin menu yang di atas\".",
   },
   {
@@ -80,6 +90,7 @@ const VIDEO = [
     kategori: "Keamanan",
     kreator: "@albertbarungoding",
     url: "https://www.instagram.com/reel/DdO60J6z71-/",
+    dari: "Dimas",
     catatan: "Checklist singkat sebelum aplikasi dibuka untuk umum. Bisa ditempel ke AI agent untuk diperiksa satu per satu.",
     poin: [
       "API key aman", ".env jangan publik", "Jangan tulis secret di kode", "Cek secret di riwayat Git", "Mode debug mati", "Pesan error jangan bocor", "Validasi input", "Sanitasi input", "Anti SQL injection", "Anti XSS",
@@ -91,6 +102,7 @@ const VIDEO = [
     kategori: "Keamanan",
     kreator: "@garrytechstuff",
     url: "https://www.instagram.com/reel/Dca1HvhRd29/",
+    dari: "Dimas",
     catatan: "Alat uji penetrasi open source yang mencoba menyerang aplikasi, membuktikan celahnya, lalu menyarankan perbaikan. Jalankan hanya di aplikasi milikmu atau yang sudah memberi izin.",
   },
   {
@@ -98,6 +110,7 @@ const VIDEO = [
     kategori: "Keamanan",
     kreator: "@nekowawolf",
     url: "https://www.instagram.com/reel/DbsdIQxzdvv/",
+    dari: "Dimas",
     catatan: "Lima repo pertama dari daftar 10 repo keamanan, dari review otomatis di pull request sampai simulasi serangan.",
     poin: [
       "Claude Security: review keamanan di tiap pull request",
@@ -112,6 +125,7 @@ const VIDEO = [
     kategori: "Keamanan",
     kreator: "@masziraf",
     url: "https://www.instagram.com/reel/DdguSDnTS85/",
+    dari: "Dimas",
     catatan: "Menurut videonya, riset University of Virginia pada 200 tugas menemukan kerentanan kritis naik 37% setelah lima kali revisi. Sarannya: sesekali minta AI meninjau ulang seluruh kode, bukan cuma error yang sedang muncul. Angka ini belum dicek ke makalah aslinya.",
   },
   {
@@ -119,6 +133,7 @@ const VIDEO = [
     kategori: "Kualitas kode",
     kreator: "@masziraf",
     url: "https://www.instagram.com/reel/DdRJ_NgTnco/",
+    dari: "Dimas",
     catatan: "AI sering menambah kode baru di sebelah yang lama karena ragu menghapus. Rutin cari fungsi dobel dan import tak terpakai, lewat linter atau dengan menyuruh AI mengeceknya.",
   },
   {
@@ -126,6 +141,7 @@ const VIDEO = [
     kategori: "Kualitas kode",
     kreator: "@djevannn",
     url: "https://www.instagram.com/reel/DZpWALbSZXi/",
+    dari: "Dimas",
     catatan: "Menyimpan file sebagai base64 di database menumpuk utang teknis. Simpan filenya di object storage seperti S3 dan unggah lewat link khusus, database cukup mencatat alamatnya.",
   },
   {
@@ -133,6 +149,7 @@ const VIDEO = [
     kategori: "Rilis & hosting",
     kreator: "@albertbarungoding",
     url: "https://www.instagram.com/reel/DdMkeaNzu9Q/",
+    dari: "Dimas",
     catatan: "Bagian 2, fokus ke SEO, formulir, dan pelacakan. Pas untuk company profile yang mau diserahkan ke klien.",
     poin: [
       "Sitemap.xml", "Robots.txt", "Search Console", "Kirim sitemap", "Link internal", "Breadcrumb", "Canonical URL", "Schema lokal", "Schema organisasi", "Cek indexing",
@@ -144,6 +161,7 @@ const VIDEO = [
     kategori: "Rilis & hosting",
     kreator: "@classai_id",
     url: "https://www.instagram.com/reel/DeMM8Zgiq5t/",
+    dari: "Dimas",
     catatan: "Satu susunan lengkap untuk tahap awal. Angkanya per Oktober 2026 menurut kreatornya, jadi cek lagi halaman harganya.",
     poin: [
       "Cloudflare Pages untuk tampilan: 500 build per bulan",
@@ -158,6 +176,7 @@ const VIDEO = [
     kategori: "Belajar",
     kreator: "@codewithtoushif",
     url: "https://www.instagram.com/reel/DdWnJFXjFmM/",
+    dari: "Dimas",
     catatan: "Ganti bagian github.com di alamat repo untuk memahami isinya lebih cepat.",
     poin: [
       "github.com jadi gitdiagram.com: diagram susunan repo",
@@ -169,6 +188,7 @@ const VIDEO = [
     kategori: "Belajar",
     kreator: "@longliveai",
     url: "https://www.instagram.com/p/DeMmEfilsul/",
+    dari: "Dimas",
     catatan: "Carousel berisi delapan channel gratis beserta cocoknya untuk siapa. Semuanya berbahasa Inggris.",
     poin: [
       "Sabrina Ramonov: workflow Claude dan ide bisnis AI",
@@ -180,5 +200,136 @@ const VIDEO = [
       "Matt Wolfe: berita dan alat AI tiap minggu",
       "The AI Advantage: tutorial singkat dan tips prompt",
     ],
+  },
+  {
+    judul: "Claude menolak bantu riset pretraining, muncul #DeClaude",
+    kategori: "Berita AI",
+    kreator: "@thevibefounder",
+    url: "https://www.instagram.com/reel/DhM9GCOyQtO/",
+    dari: "Dimas",
+    catatan: "Mulai model Opus berikutnya, Claude memblokir riset pretraining model bahasa besar, seperti data latih, tokenizer, dan arsitektur. Ngoding biasa bukan sasarannya. Anthropic beralasan keamanan, pengkritik menyebutnya soal kendali.",
+  },
+  {
+    judul: "Kenapa susah jualan software ke bisnis Indonesia",
+    kategori: "Bisnis",
+    kreator: "@itstimwijaya",
+    url: "https://www.instagram.com/reel/DhPuNlBBGCA/",
+    dari: "Dimas",
+    catatan: "Pendapat pribadi kreatornya, berbahasa Inggris. Berguna sebagai bahan pikir sebelum menentukan harga dan target klien. Angka pasarnya belum dicek.",
+    poin: [
+      "Gaji karyawan lebih murah daripada software, jadi otomasi sulit dijual",
+      "Kesepakatan makan waktu berbulan-bulan, kontraknya kecil, dan bayarnya telat",
+      "Software lokal dianggap kurang bagus, akhirnya perang harga",
+    ],
+  },
+  {
+    judul: "BLA, jebakan untuk AI yang mau meniru aplikasimu",
+    kategori: "Keamanan",
+    kreator: "@jahanzaib.ai",
+    url: "https://www.instagram.com/reel/DhQi0rYKttS/",
+    dari: "Dimas",
+    catatan: "Alat open source berlisensi MIT yang menyisipkan umpan ke hasil build supaya AI peniru buang waktu dan biaya. Ukuran file jadi lebih besar, dan agent yang gigih tetap bisa tembus dengan biaya 2 sampai 3 kali lipat.",
+  },
+  {
+    judul: "12 istilah rendering pengganti \"make it realistic\"",
+    kategori: "Desain web",
+    kreator: "@shortsbycode",
+    url: "https://www.instagram.com/reel/DhRIGUrO5hi/",
+    dari: "Dimas",
+    catatan: "Untuk adegan 3D di Three.js. Mulai dari material, lalu cahaya dan air, terakhir kabut, bloom, dan tone mapping. Nyalakan satu per satu dan lihat hasilnya sebelum menambah yang berikutnya.",
+    poin: [
+      "Procedural noise: menambah tekstur butiran",
+      "Normal mapping: alur dan lekuk pada permukaan",
+      "Roughness map: membedakan bagian basah dan kering",
+      "Ambient occlusion: menggelapkan celah",
+      "Soft directional shadows: benda tidak terlihat melayang",
+      "Subsurface scattering: cahaya tembus dari dalam, misalnya lampion",
+      "Planar reflection: pantulan di air",
+      "Water caustics: riak cahaya di dasar air",
+      "Fresnel rim light: cahaya di tepi benda",
+      "Volumetric fog: kabut yang memberi jarak",
+      "Emissive bloom: pendar lampu neon",
+      "ACES filmic tone mapping: menyeimbangkan semua cahaya",
+    ],
+  },
+  {
+    judul: "Kenapa kode buatan AI jelek",
+    kategori: "Kualitas kode",
+    kreator: "@theodevoid",
+    url: "https://www.instagram.com/reel/DeJWQ_ID-O3/",
+    dari: "Dimas",
+    catatan: "Acuan utama AI saat ngoding adalah codebase kamu sendiri. Kalau dari awal standarnya rapi, hasilnya ikut rapi. Kalau berantakan, polanya ditiru terus dan makin lama makin parah.",
+  },
+  {
+    judul: "Repo GitHub gratis yang menghemat biaya langganan",
+    kategori: "Repo",
+    kreator: "@dede.wrnto",
+    url: "https://www.instagram.com/reel/DakCFBSym3s/",
+    dari: "Dimas",
+    catatan: "Judulnya 10 repo, tapi yang disebut di video cuma delapan. Sebagian bisa jalan lokal di laptop.",
+    poin: [
+      "yt-dlp: mengunduh video dari YouTube dan banyak situs lain",
+      "Ollama: menjalankan model AI di komputer sendiri",
+      "Fooocus: membuat gambar secara offline",
+      "Whisper: mengubah suara jadi teks",
+      "Plausible: analitik website",
+      "AppFlowy: pengganti Notion",
+      "Cal.com: pengganti Calendly",
+      "Bitwarden: menyimpan password",
+    ],
+  },
+  {
+    judul: "Pembuka seri Hermes Agent",
+    kategori: "AI agent",
+    kreator: "@satriabaharii_",
+    url: "https://www.instagram.com/reel/Dbf5x-wT8eA/",
+    dari: "Dimas",
+    catatan: "Awal seri tentang Hermes Agent: cara pasang, menghubungkan ke Telegram atau Discord, dan fitur lainnya. Videonya tidak bisa diputar di sini, jadi buka di Instagram. Catatan ini dari caption, isi videonya belum dicek.",
+  },
+  {
+    judul: "Bikin website dari terminal dengan empat alat",
+    kategori: "Desain web",
+    kreator: "@studywithricho",
+    url: "https://www.instagram.com/reel/DZKxznBBZ-G/",
+    dari: "Dimas",
+    catatan: "Pembukanya menyebut Claude Code, tapi yang dipasang di videonya Blackbox CLI. Klaim hasil senilai puluhan juta rupiah itu dari kreatornya.",
+    poin: [
+      "Pasang Blackbox CLI lewat terminal",
+      "Pasang Motion (dulu Framer Motion) untuk animasi",
+      "Minta Blackbox memasang skill UI UX Pro Max",
+      "Salin prompt komponen dari 21st.dev, lalu tempel ke terminal",
+    ],
+  },
+  {
+    judul: "Graphify biar Claude Code hemat token",
+    kategori: "Claude Code",
+    kreator: "@garryaudie",
+    url: "https://www.instagram.com/reel/DauVEC7SP9P/",
+    dari: "Dimas",
+    catatan: "Jalankan sekali untuk membuat peta hubungan antar file dan fungsi, lalu Claude membaca peta itu di sesi berikutnya, bukan seluruh codebase. Klaim hemat sampai 70 kali lipat belum diuji sendiri. Cara pasangnya ada di bagian Repo.",
+  },
+  {
+    judul: "Cara menang hackathon dari pemenang 10 lomba",
+    kategori: "Belajar",
+    kreator: "@clarisaint",
+    url: "https://www.instagram.com/reel/DaCZmkVIWmC/",
+    dari: "Dimas",
+    catatan: "Kreatornya mengaku menang lebih dari 10 hackathon dalam 8 bulan. Promo AI gratis untuk email kampus bisa berubah, jadi cek lagi syaratnya.",
+    poin: [
+      "Siapkan langganan AI: Claude kalau mau lebih pintar, Codex kalau mau limit lebih longgar",
+      "Pakai stack sederhana: Next.js, Supabase, FastAPI, dan Gemini",
+      "Untuk computer vision: OpenCV, YOLO, atau MediaPipe",
+      "Untuk sistem beberapa agent: LangChain",
+      "Cari ide sebelum hari lomba, misalnya dari Devpost",
+      "Siapkan pitch yang langsung menjelaskan masalah, solusi, dan keunikannya, jangan terlalu teknis",
+    ],
+  },
+  {
+    judul: "Impeccable, kosakata desain untuk AI agent",
+    kategori: "Desain web",
+    kreator: "@zeinersyad",
+    url: "https://www.instagram.com/reel/DZj_wRsK_jL/",
+    dari: "Dimas",
+    catatan: "Menurut videonya ada 23 perintah desain supaya arahan ke AI lebih spesifik, misalnya typeset untuk tipografi, colorize untuk warna, dan animate untuk gerak. Jalan di Claude Code dan Cursor. Cara pasangnya ada di bagian Repo.",
   },
 ];

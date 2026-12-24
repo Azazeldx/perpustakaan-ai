@@ -17,8 +17,8 @@ const kode = [
   "guna.js", "guna-1.js", "guna-2.js", "guna-3.js", "guna-4.js",
   "demo.js", "demo-1.js", "demo-2.js", "demo-3.js", "stack.js", "hosting.js", "kasus.js",
 ].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n");
-const { STATUS: status, OPINI: opini, KONTRIBUTOR: kontributor, LOGO: logo, TIER_STACK, GUNA, DEMO, COCOK_HOSTING, KASUS_HOSTING, ...data } = vm.runInNewContext(`${kode}\n;({
-  MOTION, REPO, TIER, TIER_STACK, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, REFERENSI, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
+const { PENGIRIM, STATUS: status, OPINI: opini, KONTRIBUTOR: kontributor, LOGO: logo, TIER_STACK, GUNA, DEMO, COCOK_HOSTING, KASUS_HOSTING, ...data } = vm.runInNewContext(`${kode}\n;({
+  PENGIRIM, MOTION, REPO, TIER, TIER_STACK, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, REFERENSI, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
   PREMIUM: typeof PREMIUM === "undefined" ? undefined : PREMIUM,
   STATUS: typeof STATUS === "undefined" ? undefined : STATUS,
   OPINI: typeof OPINI === "undefined" ? undefined : OPINI,
@@ -42,7 +42,7 @@ const wajib = {
   HOSTING: ["nama", "kategori", "url", "cocok", "kurang", "catatan"],
   EXTENSION: ["nama", "kategori", "url", "fungsi"],
   HARNESS: ["nama", "kategori", "url", "fungsi"],
-  VIDEO: ["judul", "kategori", "kreator", "url", "catatan"],
+  VIDEO: ["judul", "kategori", "kreator", "url", "dari", "catatan"],
   REFERENSI: ["nama", "kategori", "url", "gambar", "alasan", "tiru", "mirip"],
 };
 const kategoriPremium = new Set(data.PREMIUM.map((d) => d.kategori));
@@ -68,6 +68,7 @@ for (const [bagian, daftar] of Object.entries(data)) {
     if (d.url) assert.match(d.url, /^https:\/\//, `${di}: url harus diawali https://`);
     if (bagian === "VIDEO") {
       assert.match(d.url, /^https:\/\/www\.instagram\.com\/(reel|p)\/[\w-]+\/?(\?.*)?$/, `${di}: pakai link https://www.instagram.com/reel/KODE/`);
+      assert.ok(Object.hasOwn(PENGIRIM, d.dari), `${di}: "${d.dari}" belum ada di PENGIRIM`);
       if (d.poin) cekDaftarTeks(di, d, "poin");
     } else if (bagian === "REFERENSI") {
       cekDaftarTeks(di, d, "teknik");
@@ -115,6 +116,10 @@ for (const [bagian, daftar] of Object.entries(data)) {
 
 function cekDaftarTeks(di, data, k) {
   assert.ok(Array.isArray(data[k]) && data[k].length && data[k].every(teksTerisi), `${di}: "${k}" harus berisi teks`);
+}
+
+for (const [nama, foto] of Object.entries(PENGIRIM)) {
+  assert.ok(!foto || statSync(new URL(`foto/${encodeURIComponent(foto)}`, import.meta.url), { throwIfNoEntry: false })?.isFile(), `PENGIRIM "${nama}": foto "${foto}" tidak ada di folder foto`);
 }
 
 const paketHosting = new Map(data.HOSTING.map((h) => [h.nama, new Set(h.paket.map((p) => p.nama))]));
