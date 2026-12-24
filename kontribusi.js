@@ -11,6 +11,9 @@ const muatLagiEl = document.querySelector("#muat-lagi");
 const filterEl = document.querySelector("#filter-status");
 const formEl = document.querySelector("#form-kiriman");
 const berkasEl = document.querySelector("#berkas-kiriman");
+const kelolaAdminEl = document.querySelector("#kelola-admin");
+const daftarAdminEl = document.querySelector("#daftar-admin");
+const formAdminEl = document.querySelector("#form-admin");
 const batasBerkas = 10 * 1024 * 1024;
 const ekstensi = { pdf: "application/pdf", txt: "text/plain", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 let klien;
@@ -126,6 +129,7 @@ async function salinUntukAI(item, pemicu) {
     batas,
     `Judul: ${item.judul}`,
     `Nama pengirim: ${item.nama || ""}`,
+    `Foto pengirim: ${urlAman(item.foto)}`,
     `Link: ${item.link || ""}`,
     `Teks:\n${item.teks || ""}`,
     `Nama file:\n${(item.berkas || []).map(path => path.split("/").pop()).join("\n")}`,
@@ -145,6 +149,38 @@ async function ubahStatus(id, status) {
   if (error) return pesan(pesanError(error), true);
   pesan("Status diperbarui.");
   await muatUlang();
+}
+
+async function muatAdmin() {
+  const { data, error } = await klien.rpc("daftar_admin");
+  if (error) return pesan(pesanError(error), true);
+  kelolaAdminEl.hidden = !data.length;
+  daftarAdminEl.replaceChildren(...data.map(({ email, pemilik }) => {
+    const baris = elemen("li");
+    baris.append(elemen("span", email));
+    if (pemilik) {
+      baris.append(elemen("span", "Pemilik", "meta"));
+    } else {
+      const cabut = tombol("Cabut", () => ubahAdmin("cabut_admin", { email_lama: email }, `${email} bukan admin lagi.`, cabut));
+      cabut.setAttribute("aria-label", `Cabut admin ${email}`);
+      baris.append(cabut);
+    }
+    return baris;
+  }));
+}
+
+async function ubahAdmin(fungsi, isi, berhasil, pemicu) {
+  if (fungsi === "cabut_admin" && !confirm(`Cabut akses admin ${isi.email_lama}?`)) return;
+  pemicu.disabled = true;
+  try {
+    const { error } = await klien.rpc(fungsi, isi);
+    if (error) return pesan(pesanError(error), true);
+    if (fungsi === "tambah_admin") formAdminEl.reset();
+    pesan(berhasil);
+    await muatAdmin();
+  } finally {
+    pemicu.disabled = false;
+  }
 }
 
 function muatUlang() {
@@ -315,12 +351,18 @@ async function mulai() {
     admin = true;
     daftarJudulEl.textContent = "Semua kiriman";
     filterEl.hidden = false;
+    await muatAdmin();
   }
   await muatKiriman();
 }
 
 formEl.addEventListener("submit", kirim);
 formEl.addEventListener("input", perbaruiPratinjau);
+formAdminEl.addEventListener("submit", event => {
+  event.preventDefault();
+  const email = formAdminEl.elements.email.value.trim().toLowerCase();
+  ubahAdmin("tambah_admin", { email_baru: email }, `${email} sekarang admin. Minta dia login atau refresh halaman ini.`, event.submitter);
+});
 muatLagiEl.addEventListener("click", muatKiriman);
 filterEl.addEventListener("change", event => {
   statusFilter = event.target.value;

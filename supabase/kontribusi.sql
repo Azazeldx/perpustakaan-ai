@@ -176,3 +176,73 @@ using (
   bucket_id = 'kiriman'
   and (storage.foldername(name) = array[(select auth.uid())::text] or (select private.adalah_admin()))
 );
+
+alter table private.admin add column pemilik boolean not null default false;
+
+create function private.adalah_pemilik() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from auth.identities i
+    join private.admin a on a.email = lower(i.identity_data ->> 'email')
+    where i.user_id = (select auth.uid())
+      and i.provider = 'google'
+      and i.identity_data ->> 'email_verified' = 'true'
+      and a.pemilik
+  );
+$$;
+
+create function private.daftar_admin() returns table (email text, pemilik boolean)
+language sql stable security definer set search_path = '' as $$
+  select a.email, a.pemilik from private.admin a
+  where (select private.adalah_pemilik())
+  order by a.pemilik desc, a.email;
+$$;
+
+create function private.tambah_admin(email_baru text) returns void
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  bersih text := lower(btrim(email_baru));
+begin
+  if not private.adalah_pemilik() then
+    raise exception 'Hanya pemilik yang bisa mengatur admin' using errcode = '42501';
+  end if;
+  if bersih is null or char_length(bersih) > 254 or bersih !~ '^[a-z0-9._%+-]+@[a-z0-9-]+([.][a-z0-9-]+)+$' then
+    raise exception 'Email tidak valid';
+  end if;
+  insert into private.admin (email) values (bersih) on conflict (email) do nothing;
+  if not found then
+    raise exception 'Email itu sudah jadi admin';
+  end if;
+end;
+$$;
+
+create function private.cabut_admin(email_lama text) returns void
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not private.adalah_pemilik() then
+    raise exception 'Hanya pemilik yang bisa mengatur admin' using errcode = '42501';
+  end if;
+  delete from private.admin a where a.email = lower(btrim(email_lama)) and not a.pemilik;
+  if not found then
+    raise exception 'Admin itu tidak ada atau tidak bisa dicabut';
+  end if;
+end;
+$$;
+
+revoke all on function private.adalah_pemilik(), private.daftar_admin(), private.tambah_admin(text), private.cabut_admin(text) from public, anon, authenticated;
+grant execute on function private.daftar_admin(), private.tambah_admin(text), private.cabut_admin(text) to authenticated;
+
+create function public.daftar_admin() returns table (email text, pemilik boolean)
+language sql stable security invoker set search_path = '' as $$
+  select * from private.daftar_admin();
+$$;
+create function public.tambah_admin(email_baru text) returns void
+language sql volatile security invoker set search_path = '' as $$
+  select private.tambah_admin(email_baru);
+$$;
+create function public.cabut_admin(email_lama text) returns void
+language sql volatile security invoker set search_path = '' as $$
+  select private.cabut_admin(email_lama);
+$$;
+revoke all on function public.daftar_admin(), public.tambah_admin(text), public.cabut_admin(text) from public, anon, authenticated;
+grant execute on function public.daftar_admin(), public.tambah_admin(text), public.cabut_admin(text) to authenticated;

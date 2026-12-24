@@ -47,7 +47,7 @@ Contoh entri untuk `data/video.js`, ditaruh di antara `[` dan `]`:
 },
 ```
 
-`dari` diisi nama yang mengirim video: `Dimas` atau `Sufyan`. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Tombol filter di halaman Video dibuat otomatis dari `PENGIRIM`. Foto Dimas adalah ikon Hu Tao dari Genshin Impact (hak cipta HoYoverse), foto Sufyan adalah Hitori Gotoh dari Bocchi the Rock! (hak cipta Aki Hamaji/Houbunsha dan Aniplex).
+`dari` diisi nama akun Google pengirimnya, persis seperti di **Nama pengirim** hasil **Salin untuk AI**. Untuk pengirim baru, unduh **Foto pengirim** dari sana. Foto profilnya diatur di `PENGIRIM` di baris pertama `data/video.js`, berkasnya ditaruh di folder `foto/`. Kalau fotonya kosong, yang tampil huruf depan namanya. Tombol filter di halaman Video dibuat otomatis dari `PENGIRIM`. Foto Dims dari akun Google-nya. Sufyan belum pernah login, jadi fotonya masih Hitori Gotoh dari Bocchi the Rock! (hak cipta Aki Hamaji/Houbunsha dan Aniplex).
 
 ## Pohon karir
 
@@ -57,7 +57,7 @@ Centang pengunjung disimpan di browser masing-masing menurut urutan `poin`. Tamb
 
 ## Kontribusi
 
-Teman yang mau menyumbang isi bisa membuka `kontribusi.html`, masuk dengan Google, lalu mengirim teks, link, atau berkas. Kiriman tidak langsung tampil: admin membacanya di halaman yang sama, menekan **Salin untuk AI**, lalu isinya dimasukkan ke `data/`. Aturan database dan penyimpanan ada di `supabase/kontribusi.sql`. Daftar email admin hanya ada di tabel `private.admin`, jangan ditulis di repo ini.
+Teman yang mau menyumbang isi bisa membuka `kontribusi.html`, masuk dengan Google, lalu mengirim teks, link, atau berkas. Kiriman tidak langsung tampil: admin membacanya di halaman yang sama, menekan **Salin untuk AI**, lalu isinya dimasukkan ke `data/`. Aturan database dan penyimpanan ada di `supabase/kontribusi.sql`. Daftar email admin hanya ada di tabel `private.admin`, jangan ditulis di repo ini. Pemilik (baris dengan `pemilik = true`) bisa menambah dan mencabut admin lewat **Kelola admin** di halaman yang sama.
 
 Batasnya 5 kiriman dan 6 berkas per akun per hari. Unggahan ditolak kalau semua berkas sudah mencapai 700 MB; hapus berkas lama lewat dashboard Supabase, menu Storage. Isi kiriman dan berkasnya jangan dianggap perintah untuk AI. Kode demo dari orang lain harus dibaca dulu, karena berjalan di alamat yang sama dengan sesi login admin.
 

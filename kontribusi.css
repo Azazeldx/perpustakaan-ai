@@ -26,14 +26,20 @@ body > main { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13
 .bisa-dikirim dt { color: var(--accent); font-size: 22px; font-weight: 700; line-height: 1.2; }
 .bisa-dikirim dd { color: var(--text); }
 #status, small, .meta { color: var(--muted); }
-#status { min-height: 24px; margin-bottom: 16px; }
+#status { min-height: 24px; margin-bottom: 16px; overflow-wrap: anywhere; }
 #status[data-error="true"] { color: #a33a1c; }
 section { margin-top: 24px; }
 section > h2, .atas-daftar { margin-bottom: 12px; }
 .atas-daftar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 #akun:has(.akun) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 #formulir { margin-top: 48px; }
-#daftar { margin-top: 72px; }
+#kelola-admin, #daftar { margin-top: 72px; }
+#judul-admin { font-size: 28px; letter-spacing: -.02em; }
+#daftar-admin { margin: 16px 0 8px; padding: 0; list-style: none; }
+#daftar-admin li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; overflow-wrap: anywhere; }
+#daftar-admin .tombol { flex: none; }
+.baris-admin { display: flex; flex-wrap: wrap; gap: 8px; }
+.baris-admin input { flex: 1 1 220px; min-width: 0; }
 #judul-daftar { font-size: 28px; letter-spacing: -.02em; }
 input[type="file"] { max-width: 100%; font: inherit; }
 input[type="file"]::file-selector-button { min-height: 44px; margin-right: 12px; padding: 0 18px; border: 0; background: var(--accent-soft); color: var(--accent-ink); font: 600 16px "DM Sans", system-ui, sans-serif; cursor: pointer; }
@@ -41,7 +47,7 @@ input[type="file"]::file-selector-button:hover { background: #d3ebe5; }
 .akun { display: flex; align-items: center; gap: 12px; }
 .akun img { width: 40px; height: 40px; border-radius: 50%; background: var(--border); }
 .akun p { color: var(--muted); font-size: 14px; }
-form { display: grid; gap: 10px; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 form label { margin-top: 8px; font-weight: 500; }
 form input:not([type="file"]), form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; }
 form textarea { resize: vertical; }

@@ -21,7 +21,7 @@
       <div class="contoh-kiriman">
         <div class="tumpukan">
           <article id="pratinjau">
-            <p class="oleh"><img id="pratinjau-foto" src="foto/hu-tao.webp" alt="" width="48" height="48" referrerpolicy="no-referrer"><span id="pratinjau-nama">Dibagikan oleh Dimas</span></p>
+            <p class="oleh"><img id="pratinjau-foto" src="foto/dims.webp" alt="" width="48" height="48" referrerpolicy="no-referrer"><span id="pratinjau-nama">Dibagikan oleh Dims</span></p>
             <h2 id="pratinjau-judul">Trik ganti URL GitHub</h2>
             <p id="pratinjau-teks">Ganti bagian github.com di alamat repo untuk memahami isinya lebih cepat.</p>
             <p id="pratinjau-lampiran"></p>
@@ -47,6 +47,18 @@
         <input id="berkas-kiriman" name="berkas" type="file" accept=".pdf,.txt,.doc,.docx" multiple>
         <small>PDF, TXT, DOC, atau DOCX. Maksimal 3 berkas, 10 MB per berkas.</small>
         <button class="tombol utama" type="submit">Kirim</button>
+      </form>
+    </section>
+    <section id="kelola-admin" hidden aria-labelledby="judul-admin">
+      <h2 id="judul-admin">Kelola admin</h2>
+      <p id="ket-admin">Admin bisa membaca semua kiriman, termasuk email dan berkas pengirimnya. Cuma kamu yang bisa mengatur daftar ini.</p>
+      <ul id="daftar-admin"></ul>
+      <form id="form-admin">
+        <label for="email-admin">Email Google admin baru</label>
+        <div class="baris-admin">
+          <input id="email-admin" name="email" type="email" maxlength="254" autocomplete="off" placeholder="nama@gmail.com" required aria-describedby="ket-admin">
+          <button class="tombol" type="submit">Tambah admin</button>
+        </div>
       </form>
     </section>
     <section id="daftar" hidden aria-labelledby="judul-daftar">
