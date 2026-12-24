@@ -106,6 +106,7 @@ nav {
   margin: 0;
   padding: 0;
   border: 0;
+  overflow: visible;
   background: none;
   color: inherit;
 }
@@ -124,6 +125,7 @@ nav a:hover { background: var(--accent-soft); }
 nav > a[aria-current="page"] { background: #d3ebe5; color: var(--accent-ink); font-weight: 600; }
 nav > a[aria-current="true"] { font-weight: 600; }
 nav > a svg { color: var(--muted); flex: 0 0 18px; }
+nav > a[href="kontribusi.html"] svg { color: inherit; }
 nav > a[aria-current] svg { color: var(--accent); }
 .angka { color: var(--muted); font-variant-numeric: tabular-nums; }
 nav .angka { margin-left: auto; font-size: 13px; font-weight: 400; }
@@ -492,6 +494,7 @@ body.dialog-buka { overflow: hidden; }
     max-height: calc(100dvh - 56px);
     padding: 8px;
     border-block: 1px solid var(--border);
+    overflow: auto;
     background: var(--surface);
   }
   nav::backdrop { background: rgb(20 33 30 / .4); }
