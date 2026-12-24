@@ -1,7 +1,7 @@
 const REFERENSI = [
   {
     nama: "Firewatch",
-    kategori: "Parallax",
+    kategori: "Game",
     url: "https://www.firewatchgame.com/",
     gambar: "firewatch.webp",
     teknik: ["8 lapis ilustrasi", "jQuery"],
@@ -41,7 +41,7 @@ const REFERENSI = [
   },
   {
     nama: "Sonos",
-    kategori: "Parallax",
+    kategori: "Tech & gadget",
     url: "https://www.sonos.com/en-us/home",
     gambar: "sonos.webp",
     teknik: ["Kolom gambar beda kecepatan", "Motion", "Next.js"],
@@ -131,7 +131,7 @@ const REFERENSI = [
   },
   {
     nama: "Grand Theft Auto VI",
-    kategori: "Parallax",
+    kategori: "Game",
     url: "https://www.rockstargames.com/VI",
     gambar: "gta.webp",
     teknik: ["Gambar penuh layar", "Lenis"],
@@ -271,7 +271,7 @@ const REFERENSI = [
   },
   {
     nama: "Apple AirPods Pro",
-    kategori: "Cerita scroll",
+    kategori: "Tech & gadget",
     url: "https://www.apple.com/airpods-pro/",
     gambar: "airpods-pro.webp",
     teknik: ["Bagian menempel", "Video saat tiba", "Sorotan fitur"],
@@ -281,7 +281,7 @@ const REFERENSI = [
   },
   {
     nama: "Apple iPhone 18 Pro",
-    kategori: "Cerita scroll",
+    kategori: "Tech & gadget",
     url: "https://www.apple.com/iphone-18-pro/",
     gambar: "iphone-pro.webp",
     teknik: ["Video mengikuti scroll", "Bagian menempel", "Latar hitam"],
@@ -381,7 +381,7 @@ const REFERENSI = [
   },
   {
     nama: "Messenger",
-    kategori: "3D & WebGL",
+    kategori: "Game",
     url: "https://messenger.abeto.co/",
     gambar: "messenger.webp",
     teknik: ["Game di browser", "Three.js", "WebAssembly"],
@@ -511,7 +511,7 @@ const REFERENSI = [
   },
   {
     nama: "Linear",
-    kategori: "SaaS & teknologi",
+    kategori: "SaaS & software",
     url: "https://linear.app/",
     gambar: "linear.webp",
     teknik: ["Mode gelap", "Tampilan produk asli", "Next.js"],
@@ -521,7 +521,7 @@ const REFERENSI = [
   },
   {
     nama: "Stripe",
-    kategori: "SaaS & teknologi",
+    kategori: "SaaS & software",
     url: "https://stripe.com/",
     gambar: "stripe.webp",
     teknik: ["Gradien bergerak", "Bento produk", "Three.js"],
@@ -531,7 +531,7 @@ const REFERENSI = [
   },
   {
     nama: "Vercel",
-    kategori: "SaaS & teknologi",
+    kategori: "SaaS & software",
     url: "https://vercel.com/",
     gambar: "vercel.webp",
     teknik: ["Hitam putih", "Cahaya di logo", "Next.js"],
@@ -541,7 +541,7 @@ const REFERENSI = [
   },
   {
     nama: "Raycast",
-    kategori: "SaaS & teknologi",
+    kategori: "SaaS & software",
     url: "https://www.raycast.com/",
     gambar: "raycast.webp",
     teknik: ["Latar kaca bercahaya", "Three.js", "Next.js"],
