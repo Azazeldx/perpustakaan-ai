@@ -85,10 +85,13 @@ h2 {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 0 clamp(18px, 3.2vw, 54px);
-  margin-inline: var(--tepi);
+  --sela: clamp(9px, 1.6vw, 27px);
+  position: relative;
+  z-index: 2;
+  margin-inline: calc(var(--tepi) - var(--sela));
 }
-.hero-nav a { font-weight: 700; }
+.hero-nav a { padding-inline: var(--sela); font-weight: 700; }
+.hero-nav a:hover { background: var(--kayu); color: var(--tinta); }
 h1 {
   display: flex;
   justify-content: space-between;
