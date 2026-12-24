@@ -16,8 +16,7 @@
 
 body {
   display: grid;
-  --lebar-sisi: min(var(--sisi, 248px), 40vw);
-  grid-template-columns: var(--lebar-sisi) minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100dvh;
   margin: 0;
   background: var(--ground);
@@ -52,38 +51,37 @@ h3 { font-size: 14px; font-weight: 600; }
   font-weight: 700;
 }
 .merek svg { color: var(--accent); }
-#penggeser {
-  position: fixed;
-  inset: 0 auto 0 calc(var(--lebar-sisi) - 2px);
-  z-index: 2;
-  width: 12px;
-  outline: none;
-  cursor: col-resize;
-  touch-action: none;
-}
-#penggeser::before {
-  content: "";
+#lipat {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 150ms;
+  top: 14px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
 }
-#penggeser::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 20px);
-  left: -1px;
-  width: 4px;
-  height: 40px;
-  border-radius: 4px;
-  background: var(--control);
-  transition: background 150ms;
+#lipat:hover { background: var(--accent-soft); color: var(--accent); }
+.panah { transform-origin: 14.5px 12px; }
+@media (min-width: 761px) {
+  .ringkas { grid-template-columns: 64px minmax(0, 1fr); }
+  .ringkas .merek { justify-content: center; margin-bottom: 8px; padding: 0; font-size: 0; }
+  .ringkas #lipat { position: static; margin: 0 auto 8px; }
+  .ringkas .panah { rotate: 180deg; }
+  .ringkas nav > a { justify-content: center; padding-inline: 0; }
+  .ringkas nav > a > span:not(.angka) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ringkas :is(.sub, nav .angka) { display: none; }
+  .ringkas nav > a[aria-current] { background: #d3ebe5; }
+  @media (prefers-reduced-motion: no-preference) {
+    body { transition: grid-template-columns 220ms cubic-bezier(.2, .8, .2, 1); }
+    .panah { transition: rotate 220ms; }
+  }
 }
-#penggeser:is(:hover, :focus-visible, .aktif)::before { opacity: 1; }
-#penggeser:is(:hover, :focus-visible, .aktif)::after { background: var(--accent); }
-body:has(#penggeser.aktif) { cursor: col-resize; user-select: none; }
 @media (hover: hover) and (pointer: fine) {
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
@@ -457,7 +455,7 @@ body.dialog-buka { overflow: hidden; }
 
 @media (max-width: 760px) {
   body { display: block; }
-  #penggeser { display: none; }
+  #lipat { display: none; }
   .sisi {
     z-index: 2;
     display: flex;

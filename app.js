@@ -1120,42 +1120,21 @@ document.querySelectorAll("input[name=kecepatan]").forEach((input) => input.addE
     if (panggung.shadowRoot.firstChild) terapkanKecepatan(panggung);
   }
 }));
-const penggeser = $("penggeser");
-
-function aturSisi(lebar) {
-  const nilai = Math.round(Math.min(420, Math.max(220, Number(lebar) || 248)));
-  document.body.style.setProperty("--sisi", `${nilai}px`);
-  penggeser.setAttribute("aria-valuenow", nilai);
+function lipatSisi(ringkas) {
+  document.body.classList.toggle("ringkas", ringkas);
+  const nama = ringkas ? "Buka sidebar" : "Lipat sidebar";
+  $("lipat").title = nama;
+  $("lipat").setAttribute("aria-label", nama);
+  $("lipat").setAttribute("aria-expanded", String(!ringkas));
+  for (const b of Object.values(BAGIAN)) b.link.title = ringkas ? b.label : "";
 }
 
-function simpanSisi(lebar) {
-  aturSisi(lebar);
-  try { localStorage.setItem("lebar-sisi", penggeser.getAttribute("aria-valuenow")); } catch {}
-}
-
-try { aturSisi(localStorage.getItem("lebar-sisi")); } catch { aturSisi(); }
-penggeser.onpointerdown = (e) => {
-  if (e.button) return;
-  penggeser.setPointerCapture(e.pointerId);
-  penggeser.classList.add("aktif");
+lipatSisi(document.body.classList.contains("ringkas"));
+$("lipat").onclick = () => {
+  const ringkas = !document.body.classList.contains("ringkas");
+  lipatSisi(ringkas);
+  try { localStorage.setItem("sidebar", ringkas ? "ringkas" : "lebar"); } catch {}
 };
-penggeser.onpointermove = (e) => {
-  if (penggeser.classList.contains("aktif")) aturSisi(e.clientX);
-};
-penggeser.onlostpointercapture = () => {
-  penggeser.classList.remove("aktif");
-  simpanSisi(penggeser.getAttribute("aria-valuenow"));
-};
-penggeser.onmousedown = (e) => e.preventDefault();
-penggeser.ondblclick = () => simpanSisi(248);
-penggeser.onkeydown = (e) => {
-  const kini = Number(penggeser.getAttribute("aria-valuenow"));
-  const tujuan = { ArrowLeft: kini - 16, ArrowRight: kini + 16, Home: 220, End: 420 }[e.key];
-  if (tujuan === undefined) return;
-  e.preventDefault();
-  simpanSisi(tujuan);
-};
-
 $("cari").oninput = saring;
 $("nav").onclick = $("panel").onclick = (e) => {
   if (e.target.closest("a")) e.currentTarget.hidePopover?.();
