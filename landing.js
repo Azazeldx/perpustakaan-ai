@@ -1,41 +1,138 @@
-const titleLetters = [...document.querySelectorAll('#judul > span')].flatMap(line => {
-  const letters = [...line.textContent].map(letter => {
-    const span = document.createElement('span');
-    span.className = 'huruf';
-    span.textContent = letter;
-    span.setAttribute('aria-hidden', 'true');
-    return span;
-  });
-  line.replaceChildren(...letters);
-  return letters;
-});
+const rak = document.querySelector('.rak');
+const bukuBesar = document.querySelector('.buku-besar');
+const sampulJudul = bukuBesar.querySelector('.sampul-judul');
+const sampulGambar = bukuBesar.querySelector('img');
+const pilihan = document.querySelector('.pilihan-teks');
+const pilihanJudul = pilihan.querySelector('h3');
+const pilihanRingkasan = pilihan.querySelector('p');
+const pilihanTautan = pilihan.querySelector('a');
+const pilihanNama = pilihanTautan.querySelector('span');
+const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)');
+let bukuTerpilih = rak.querySelector('[data-terpilih]');
+let sentuhanPertama;
+let balikBuku;
 
-const motions = {
-  'fade-up': { name: 'Fade up', category: 'Masuk', keyframes: [{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }], options: { duration: 600, easing: 'ease-out', fill: 'both' } },
-  wave: { name: 'Huruf bergelombang', category: 'Teks', keyframes: [{ translate: '0 0' }, { translate: '0 -14px', offset: .25 }, { translate: '0 0', offset: .5 }, { translate: '0 0', offset: 1 }], options: { duration: 1400, easing: 'ease-in-out', iterations: 1, fill: 'both' } },
-  shake: { name: 'Goyang salah', category: 'Perhatian', keyframes: [{ translate: '0 0' }, { translate: '-8px 0', offset: .2 }, { translate: '8px 0', offset: .4 }, { translate: '-8px 0', offset: .6 }, { translate: '8px 0', offset: .8 }, { translate: '0 0' }], options: { duration: 400, easing: 'ease-in-out', fill: 'both' } },
-  blur: { name: 'Fokus dari blur', category: 'Masuk', keyframes: [{ opacity: 0, filter: 'blur(14px)', scale: '1.08' }, { opacity: 1, filter: 'blur(0)', scale: '1' }], options: { duration: 700, easing: 'ease-out', fill: 'both' } },
-  flip: { name: 'Balik masuk', category: 'Masuk', keyframes: [{ opacity: 0, transform: 'perspective(500px) rotateY(80deg)' }, { opacity: 1, transform: 'perspective(500px) rotateY(0)' }], options: { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' } }
-};
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const status = document.querySelector('.gerak-status');
-const link = status.querySelector('a');
-
-function playMotion(key) {
-  const motion = motions[key];
-  titleLetters.forEach((letter, index) => {
-    letter.getAnimations().forEach(animation => animation.cancel());
-    const delay = index * 32;
-    const keyframes = reduced ? [{ opacity: .35 }, { opacity: 1 }] : motion.keyframes;
-    letter.animate(keyframes, { ...motion.options, delay });
-  });
-  status.firstChild.textContent = `Judulnya memakai ${motion.name}. `;
-  link.href = `koleksi.html#motion/${encodeURIComponent(motion.category)}`;
+function tampilkanGambar() {
+  sampulGambar.hidden = !sampulGambar.naturalWidth;
 }
 
-document.querySelectorAll('[data-motion]').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('[data-motion]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  playMotion(button.dataset.motion);
-}));
+sampulGambar.addEventListener('load', tampilkanGambar);
+sampulGambar.addEventListener('error', tampilkanGambar);
+if (sampulGambar.complete) tampilkanGambar();
 
-if (!reduced) playMotion('fade-up');
+function pilihBuku(buku) {
+  if (buku === bukuTerpilih) return;
+
+  bukuTerpilih.removeAttribute('data-terpilih');
+  buku.setAttribute('data-terpilih', '');
+  bukuTerpilih = buku;
+
+  const nama = buku.textContent.trim();
+  const kain = [...buku.classList].find(kelas => kelas.startsWith('kain-'));
+  bukuBesar.className = 'buku-besar ' + kain;
+  sampulJudul.textContent = nama;
+  sampulGambar.hidden = true;
+  sampulGambar.src = 'landing/' + buku.hash.slice(1) + '.webp';
+  if (sampulGambar.complete) tampilkanGambar();
+  pilihanJudul.textContent = nama;
+  pilihanRingkasan.textContent = buku.dataset.ringkasan;
+  pilihanTautan.href = buku.href;
+  pilihanNama.textContent = nama;
+
+  balikBuku?.cancel();
+  if (!kurangiGerak.matches) {
+    balikBuku = bukuBesar.animate([
+      { opacity: .55, transform: 'perspective(950px) rotateX(19deg) rotateY(-72deg) rotateZ(-8deg)' },
+      { opacity: 1, transform: 'var(--posisi)' }
+    ], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  }
+}
+
+for (const buku of rak.querySelectorAll('.buku')) {
+  buku.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') pilihBuku(buku);
+  });
+  buku.addEventListener('focus', () => {
+    if (buku.matches(':focus-visible')) pilihBuku(buku);
+  });
+  buku.addEventListener('pointerdown', event => {
+    sentuhanPertama = event.pointerType === 'touch' && buku !== bukuTerpilih ? buku : null;
+  });
+  buku.addEventListener('click', event => {
+    if (event.detail && sentuhanPertama === buku) {
+      event.preventDefault();
+      pilihBuku(buku);
+    }
+    sentuhanPertama = null;
+  });
+}
+
+const namaAnggota = document.querySelector('#nama-anggota');
+const namaKartu = document.querySelector('.kartu-kamu strong');
+const inisial = document.querySelector('.inisial');
+
+namaAnggota.addEventListener('input', () => {
+  const nama = namaAnggota.value.trim();
+  namaKartu.textContent = nama || 'Kamu?';
+  namaKartu.classList.toggle('nama-panjang', nama.length > 11);
+  inisial.textContent = ([...nama][0] || '?').toLocaleUpperCase('id');
+});
+
+if (typeof MOTION !== 'undefined') {
+  const tombolGerak = [...document.querySelectorAll('.gerakan button')];
+  const entri = tombolGerak.map(tombol => MOTION.find(gerakan => gerakan.nama === tombol.textContent.trim()));
+  const panggung = document.querySelector('.panggung');
+  const kode = document.querySelector('.kode-panel code');
+  const putar = document.querySelector('.putar');
+  const salin = document.querySelector('.salin');
+
+  if (entri.every(Boolean)) {
+    const bayangan = panggung.attachShadow({ mode: 'open' });
+    const gaya = document.createElement('style');
+    const adegan = document.createElement('div');
+    let gerakanAktif = entri[0];
+
+    gaya.textContent = `
+      .adegan { display: grid; place-items: center; padding: 12px; zoom: 1.6; }
+      .adegan * { border-radius: 0 !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .adegan * { animation: none !important; transition: none !important; }
+      }
+    `;
+    adegan.className = 'adegan';
+    bayangan.append(gaya, adegan);
+
+    const gayaGerakan = document.createElement('style');
+    bayangan.append(gayaGerakan);
+
+    function putarGerakan() {
+      gayaGerakan.textContent = gerakanAktif.css;
+      adegan.innerHTML = gerakanAktif.html;
+    }
+
+    tombolGerak.forEach((tombol, indeks) => {
+      tombol.disabled = false;
+      tombol.addEventListener('click', () => {
+        gerakanAktif = entri[indeks];
+        tombolGerak.forEach(item => item.setAttribute('aria-pressed', String(item === tombol)));
+        kode.textContent = gerakanAktif.css;
+        salin.textContent = 'Salin kode';
+        putarGerakan();
+      });
+    });
+
+    putar.disabled = salin.disabled = false;
+    putar.addEventListener('click', putarGerakan);
+    salin.addEventListener('click', async () => {
+      const gerakan = gerakanAktif;
+      try {
+        await navigator.clipboard.writeText(gerakan.css);
+        if (gerakan === gerakanAktif) salin.textContent = 'Tersalin';
+      } catch {
+        if (gerakan === gerakanAktif) salin.textContent = 'Gagal, salin manual';
+      }
+    });
+    kode.textContent = gerakanAktif.css;
+    putarGerakan();
+  }
+}
