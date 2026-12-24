@@ -967,6 +967,7 @@ for (const [id, b] of Object.entries(BAGIAN)) {
   $("nav").append(b.link, b.sub);
   $("isi").append(b.wadah);
 }
+$("nav").append(el("a", { href: "kontribusi.html", title: "Kirim isi untuk perpustakaan" }, ikon("M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"), el("span", { textContent: "Kontribusi" })));
 
 function berkasData(nama, jumlah) {
   return [`data/${nama}.js`, ...Array.from({ length: jumlah }, (_, i) => `data/${nama}-${i + 1}.js`)];
