@@ -13,12 +13,12 @@ const kode = [
   ...(berkas.includes("premium.js") ? ["premium.js"] : []), ...premium,
   "komponen.js", ...Array.from({ length: 6 }, (_, i) => `komponen-${i + 1}.js`), "pilihan.js",
   ...["status.js", "opini.js", "kontributor.js", "logo.js"].filter((f) => berkas.includes(f)),
-  "tier.js", "library.js", "vendor.js", "video.js", "referensi.js", "benchmark.js", "model.js",
+  "tier.js", "tier-stack.js", "library.js", "vendor.js", "video.js", "referensi.js", "benchmark.js", "model.js",
   "guna.js", "guna-1.js", "guna-2.js", "guna-3.js", "guna-4.js",
   "demo.js", "demo-1.js", "demo-2.js", "demo-3.js", "stack.js", "hosting.js", "kasus.js",
 ].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n");
-const { STATUS: status, OPINI: opini, KONTRIBUTOR: kontributor, LOGO: logo, GUNA, DEMO, COCOK_HOSTING, KASUS_HOSTING, ...data } = vm.runInNewContext(`${kode}\n;({
-  MOTION, REPO, TIER, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, REFERENSI, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
+const { STATUS: status, OPINI: opini, KONTRIBUTOR: kontributor, LOGO: logo, TIER_STACK, GUNA, DEMO, COCOK_HOSTING, KASUS_HOSTING, ...data } = vm.runInNewContext(`${kode}\n;({
+  MOTION, REPO, TIER, TIER_STACK, EXTENSION, HARNESS, LIBRARY, VENDOR, VIDEO, REFERENSI, KOMPONEN, PILIHAN, BENCHMARK, DETAIL, GUNA, DEMO, STACK, HOSTING, COCOK_HOSTING, KASUS_HOSTING,
   PREMIUM: typeof PREMIUM === "undefined" ? undefined : PREMIUM,
   STATUS: typeof STATUS === "undefined" ? undefined : STATUS,
   OPINI: typeof OPINI === "undefined" ? undefined : OPINI,
@@ -198,5 +198,17 @@ for (const [id, b] of Object.entries(data.BENCHMARK)) {
   assert.ok(b.satuan === "%" || b.satuan === "Elo", `BENCHMARK "${id}": satuan harus % atau Elo`);
   assert.match(b.sumber, /^https:\/\//, `BENCHMARK "${id}": sumber harus diawali https://`);
 }
+assert.equal(new Set(TIER_STACK.map((k) => k.kasus)).size, TIER_STACK.length, "TIER_STACK: ada kasus yang dobel");
+for (const k of TIER_STACK) {
+  cekTeks(`TIER_STACK "${k.kasus}"`, k, ["kasus", "butuh"]);
+  assert.equal(new Set(k.pilihan.map((p) => p.nama)).size, k.pilihan.length, `TIER_STACK "${k.kasus}": ada pilihan yang dobel`);
+  for (const p of k.pilihan) {
+    const di = `TIER_STACK "${k.kasus}: ${p.nama}"`;
+    cekTeks(di, p, ["nama", "tier", "biaya", "catatan"]);
+    assert.match(p.tier, /^[SABCD]$/, `${di}: tier harus S, A, B, C, atau D`);
+    if (p.logo) cekLogo(p.nama, Object.hasOwn(logo, p.logo) ? logo[p.logo] : p.logo);
+  }
+}
+console.log(`TIER_STACK: ${TIER_STACK.length} oke`);
 console.log(`BENCHMARK: ${Object.keys(data.BENCHMARK).length} oke`);
 console.log(`DETAIL: ${Object.keys(data.DETAIL).length} oke`);

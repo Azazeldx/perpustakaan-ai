@@ -361,6 +361,8 @@ dd { margin: 0; color: var(--muted); }
 .tingkat-C .huruf { background: #b5d9d0; color: #0b2a25; }
 .tingkat-D .huruf { background: #dce6e2; color: #0b2a25; }
 .tingkat ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 0; padding: 8px; list-style: none; }
+.papan-stack .tingkat ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.papan-stack .nilai { align-self: start; font-size: 13px; }
 .kotak {
   position: relative;
   display: grid;

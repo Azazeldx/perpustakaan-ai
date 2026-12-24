@@ -15,6 +15,7 @@ Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI
 | Extension, harness | `data/alat.js` |
 | Pilih AI | `data/pilihan.js` |
 | Tier list | `data/tier.js` |
+| Tier tech stack per kebutuhan klien | `data/tier-stack.js` |
 | Detail model | `data/model.js` |
 | Benchmark | `data/benchmark.js` |
 | Library | `data/library.js` |
