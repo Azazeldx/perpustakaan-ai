@@ -301,7 +301,7 @@ function kartuPremium(m) {
   penuh.onclick = () => {
     hentikanGulir();
     isiPremium.entri = panggung.entri;
-    premiumPenuh.setAttribute("aria-label", m.nama);
+    $("judul-premium").textContent = m.nama;
     premiumPenuh.showModal();
     document.body.classList.add("dialog-buka");
     putar(isiPremium);

@@ -339,7 +339,10 @@ dd { margin: 0; color: var(--muted); }
 
 body.dialog-buka { overflow: hidden; }
 #premium-penuh { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; overflow: hidden; }
-#premium-penuh > .tombol { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 1; background: #fff; box-shadow: 0 1px 8px rgb(20 33 30 / .25); }
+#premium-penuh[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.bilah-penuh { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--border); background: var(--surface); }
+.bilah-penuh strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bilah-penuh .tombol { flex: none; }
 #isi-premium { height: 100%; isolation: isolate; }
 #detail { width: min(720px, calc(100% - 32px)); max-height: 85dvh; margin: auto; padding: 0; border: 0; border-radius: 12px; background: var(--surface); color: inherit; overflow: hidden; }
 #detail::backdrop { background: rgb(20 33 30 / .4); }
