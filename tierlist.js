@@ -3,7 +3,7 @@ const STATUS_LIST = { menunggu: "Menunggu dicek", tampil: "Tampil", ditolak: "Di
 const KATEGORI = {
   model: { label: "Model AI", isi: "Claude, GPT, Gemini, dan ratusan lainnya", logo: ["Claude Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Neon"], cari: "Cari Claude, GPT, atau Kimi", judul: "AI buat ngerjain tugas", angka: "Angka: skor kecerdasan Artificial Analysis, model lama tidak punya" },
   skill: { label: "Skill", isi: "Skill dan plugin untuk AI agent", logo: ["ponytail", "superpowers", "taste-skill"], cari: "Cari ponytail atau superpowers", judul: "Skill yang wajib dipasang", angka: "Angka: bintang GitHub untuk repo, skill satuan memakai jumlah pemasangan" },
-  framework: { label: "Framework", isi: "Web, backend, CSS, mobile, dan desktop", logo: ["Next.js", "Laravel", "Vue"], cari: "Cari Next.js atau Laravel", judul: "Framework buat web portofolio", angka: "" },
+  framework: { label: "Framework", isi: "Web, backend, CSS, mobile, game, dan AI", logo: ["Next.js", "Laravel", "Vue"], cari: "Cari Next.js atau Laravel", judul: "Framework buat web portofolio", angka: "" },
   harness: { label: "Agent harness", isi: "Aplikasi yang menjalankan AI agent", logo: ["Claude Code", "Codex", "OpenCode"], cari: "Cari Claude Code atau Codex", judul: "Harness paling enak dipakai", angka: "Angka: tugas coding yang selesai, sisanya belum dites" },
 };
 const KOLOM = "id,nama,foto,kategori,judul,keterangan,isi,status,diubah_pada";
@@ -89,7 +89,7 @@ function bacaDraf() {
 }
 
 function bersihkanKata(teks) {
-  return teks.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, "");
+  return teks.toLowerCase().replace(/[^\p{L}\p{N}\s#+]+/gu, "");
 }
 
 function muatSkrip(src) {
