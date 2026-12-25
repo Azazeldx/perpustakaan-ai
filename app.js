@@ -24,7 +24,7 @@ const BAGIAN = {
   referensi: { label: "Referensi", ikon: "M3 5h18v14H3zM3 9h18M7 13h5M7 16h8", judul: "Referensi website", intro: "Situs keren untuk ide desain, dan apa yang bisa ditiru.", data: REFERENSI, kartu: kartuReferensi },
   repo: { label: "Repo", ikon: "M6 8v8M18 10c0 4-6 3-11 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4", judul: "Repo AI", intro: "Repo yang berguna, cara pasang, dan cara pakainya.", data: REPO, kartu: kartuAlat, awal: penjelasanRepo },
   "pilih-ai": { label: "Pilih AI", ikon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z", judul: "Pilih AI", intro: "AI yang cocok untuk tiap kebutuhan, beserta alasannya.", data: typeof PILIHAN === "undefined" ? [] : PILIHAN, kartu: kartuPilihan, awal: catatanPilihan },
-  tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, repo skill, dan tech stack untuk tiap kebutuhan klien.", data: [...TIER, ...tierRepo, ...tierStack], kartu: kartuTier, susun: papanTier },
+  tier: { label: "Tier list", ikon: "M4 6h16M4 12h11M4 18h6", judul: "Tier list", intro: "Model AI, harness, repo skill, dan tech stack untuk tiap kebutuhan klien.", data: [...TIER, ...tierRepo, ...tierStack], kartu: kartuTier, awal: ajakanTier, susun: papanTier },
   extension: { label: "Extension", ikon: "M4 4h6v6H4zM4 14h6v6H4zM14 14h6v6h-6zM17 4v6M14 7h6", judul: "Extension", intro: "Tambahan untuk editor dan browser.", data: EXTENSION, kartu: kartuAlat },
   harness: { label: "Harness", ikon: "M3 5h18v14H3zM7 10l3 2-3 2M13 14h4", judul: "AI harness", intro: "Aplikasi yang menjalankan AI agent di project kamu.", data: HARNESS, kartu: kartuAlat },
   library: { label: "Library", ikon: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5", judul: "Library", intro: "Paket siap pakai untuk animasi, tampilan, dan aplikasi AI.", berkas: berkasData("demo", 3), ambil: () => LIBRARY, kartu: kartuAlat },
@@ -426,6 +426,10 @@ function kartuTier(t) {
     el("strong", {}, nama),
     el("span", { className: "nilai", textContent: t.nilai }),
     ...(t.catatan ? [el("small", { textContent: t.catatan })] : []));
+}
+
+function ajakanTier() {
+  return el("p", { className: "catatan-pilihan" }, "Punya urutan sendiri? ", el("a", { href: "tierlist.html", textContent: "Lihat dan buat tier list kontributor" }));
 }
 
 function papanTier(item) {
@@ -968,6 +972,7 @@ for (const [id, b] of Object.entries(BAGIAN)) {
   $("isi").append(b.wadah);
 }
 $("nav").prepend(el("a", { href: "karir.html", title: "Jalur belajar untuk 12 karir" }, ikon("M12 21v-9M12 17l-4-3M12 15l4-3M12 3a5 5 0 0 1 5 5 4 4 0 0 1-1 7H8a4 4 0 0 1-1-7 5 5 0 0 1 5-5z"), el("span", { textContent: "Pohon karir" })));
+$("nav").append(el("a", { href: "tierlist.html", title: "Tier list buatan kontributor" }, ikon("M4 5h4v4H4zM11 7h9M4 15h4v4H4zM11 17h5M19 14v6M16 17h6"), el("span", { textContent: "Tier kontributor" })));
 $("nav").append(el("a", { href: "kontribusi.html", title: "Kirim isi untuk perpustakaan" }, ikon("M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"), el("span", { textContent: "Kontribusi" })));
 
 function berkasData(nama, jumlah) {

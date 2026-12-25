@@ -1,7 +1,3 @@
-const URL_SUPABASE = "https://pdtthbcwqwxasjgmdvxq.supabase.co";
-const KUNCI_SUPABASE = "sb_publishable_aQn13kcgPQU7m_OGwbGM3w_FuDTz5EC";
-
-const statusEl = document.querySelector("#status");
 const akunEl = document.querySelector("#akun");
 const formulirEl = document.querySelector("#formulir");
 const daftarEl = document.querySelector("#daftar");
@@ -16,56 +12,18 @@ const daftarAdminEl = document.querySelector("#daftar-admin");
 const formAdminEl = document.querySelector("#form-admin");
 const batasBerkas = 10 * 1024 * 1024;
 const ekstensi = { pdf: "application/pdf", txt: "text/plain", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
-let klien;
-let pengguna;
-let admin = false;
 let offset = 0;
 let statusFilter = "baru";
 let berkasTersimpan = [];
 let muatan = 0;
 
-function pesan(teks, error = false) {
-  statusEl.textContent = teks;
-  statusEl.dataset.error = error ? "true" : "false";
-  statusEl.scrollIntoView({ block: "nearest" });
-}
-
-function elemen(tag, teks, kelas) {
-  const hasil = document.createElement(tag);
-  if (teks !== undefined) hasil.textContent = teks;
-  if (kelas) hasil.className = kelas;
-  return hasil;
-}
-
-function tombol(teks, aksi) {
-  const hasil = elemen("button", teks, "tombol");
-  hasil.type = "button";
-  hasil.addEventListener("click", aksi);
-  return hasil;
-}
-
-function pesanError(error, fallback = "Terjadi masalah jaringan. Coba lagi.") {
-  const teks = error?.message || "";
-  if (!teks || /fetch|network/i.test(teks)) return fallback;
-  if (/row-level security/i.test(teks)) return "Ditolak. Coba keluar lalu masuk lagi, atau tunggu besok kalau hari ini sudah mengunggah 6 berkas. Kalau tetap gagal, penyimpanan mungkin penuh. Kabari Dimas.";
-  return teks;
-}
-
-function urlAman(teks) {
-  try {
-    const url = new URL(teks);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
+function pesanKirim(error) {
+  if (/row-level security/i.test(error?.message)) return "Ditolak. Coba keluar lalu masuk lagi, atau tunggu besok kalau hari ini sudah mengunggah 6 berkas. Kalau tetap gagal, penyimpanan mungkin penuh. Kabari Dimas.";
+  return pesanError(error);
 }
 
 function namaAman(nama) {
   return nama.replace(/[^a-zA-Z0-9.-]/g, "_").slice(-80) || "berkas";
-}
-
-function formatTanggal(teks) {
-  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(teks));
 }
 
 function fileButton(path) {
@@ -85,13 +43,7 @@ function kartuKiriman(item) {
   const kartu = elemen("article", undefined, "kartu");
   if (admin) {
     const pengirim = elemen("div", undefined, "pengirim");
-    if (item.foto && urlAman(item.foto)) {
-      const foto = document.createElement("img");
-      foto.src = urlAman(item.foto);
-      foto.referrerPolicy = "no-referrer";
-      foto.alt = "";
-      pengirim.append(foto);
-    }
+    pengirim.append(fotoAkun(item.foto));
     const identitas = elemen("div", item.nama || "Tanpa nama");
     identitas.append(elemen("div", item.email || "", "meta"));
     pengirim.append(identitas);
@@ -209,21 +161,11 @@ function tampilkanAkun() {
   akunEl.replaceChildren();
   const metadata = pengguna.user_metadata || {};
   const baris = elemen("div", undefined, "akun");
-  if (urlAman(metadata.avatar_url)) {
-    const foto = document.createElement("img");
-    foto.src = urlAman(metadata.avatar_url);
-    foto.referrerPolicy = "no-referrer";
-    foto.alt = "";
-    baris.append(foto);
-  }
+  baris.append(fotoAkun(metadata.avatar_url));
   const nama = metadata.full_name || metadata.name || pengguna.email || "Pengguna";
   baris.append(elemen("div", undefined, undefined));
   baris.lastElementChild.append(elemen("strong", nama), elemen("p", pengguna.email || ""));
-  akunEl.append(baris, tombol("Keluar", async () => {
-    const { error } = await klien.auth.signOut();
-    if (error) pesan(pesanError(error), true);
-    else location.reload();
-  }));
+  akunEl.append(baris, tombolKeluar());
 }
 
 const contoh = [
@@ -264,12 +206,6 @@ document.querySelector("#contoh-lain").addEventListener("click", () => {
 });
 
 function tampilkanLogin() {
-  const masuk = tombol("Masuk dengan Google", async () => {
-    const { error } = await klien.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-    if (error) pesan(pesanError(error), true);
-  });
-  masuk.classList.add("masuk-google");
-  masuk.prepend(document.querySelector("#logo-google").content.cloneNode(true));
   const daftar = elemen("dl", undefined, "bisa-dikirim");
   for (const [nama, isi] of [["Teks", "Tips, catatan, atau pengalamanmu sendiri."], ["Link", "Repo, situs keren, atau video Instagram."], ["File", "Maksimal 3 file PDF, TXT, atau Word, 10 MB per file."]]) {
     daftar.append(elemen("dt", nama), elemen("dd", isi));
@@ -277,7 +213,7 @@ function tampilkanLogin() {
   akunEl.replaceChildren(
     elemen("h2", "Masuk dulu", "judul-besar"),
     elemen("p", "Nama dan fotomu ikut otomatis dari akun Google. Emailmu cuma bisa dilihat admin.", "pengantar"),
-    masuk,
+    tombolGoogle(),
     elemen("h3", "Yang bisa kamu kirim"),
     daftar);
 }
@@ -325,30 +261,24 @@ async function kirim(event) {
     pesan("Kontribusimu sudah dikirim.");
     await muatUlang();
   } catch (error) {
-    pesan(pesanError(error), true);
+    pesan(pesanKirim(error), true);
   } finally {
     kirimButton.disabled = false;
   }
 }
 
 async function mulai() {
-  if (!URL_SUPABASE || !KUNCI_SUPABASE) return pesan("Kontribusi belum dibuka.");
-  if (!window.supabase) return pesan("Halaman gagal dimuat. Cek koneksi lalu refresh.", true);
-  klien = window.supabase.createClient(URL_SUPABASE, KUNCI_SUPABASE, { auth: { flowType: "pkce" } });
-  const errorOAuth = new URLSearchParams(location.search).get("error_description");
-  if (errorOAuth) pesan(errorOAuth, true);
-  const { data, error } = await klien.auth.getSession();
-  if (error) return pesan(pesanError(error), true);
-  pengguna = data.session?.user;
+  if (!await ambilAkun()) return;
+  const keTierlist = sessionStorage.getItem("tujuan-login") === "tierlist";
+  sessionStorage.removeItem("tujuan-login");
   if (!pengguna) return tampilkanLogin();
+  if (keTierlist) return location.replace("tierlist.html#buat");
   tampilkanAkun();
   pakaiPratinjauSendiri();
   formulirEl.hidden = false;
   daftarEl.hidden = false;
   daftarJudulEl.textContent = "Kiriman kamu";
-  const hasilAdmin = await klien.rpc("saya_admin");
-  if (!hasilAdmin.error && hasilAdmin.data === true) {
-    admin = true;
+  if (admin) {
     daftarJudulEl.textContent = "Semua kiriman";
     filterEl.hidden = false;
     await muatAdmin();

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; connect-src https://pdtthbcwqwxasjgmdvxq.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tier list kontributor · Perpustakaan AI</title>
+  <meta name="description" content="Tier list buatan kontributor Perpustakaan AI, lengkap dengan alasan tiap item. Masuk dengan Google untuk membuat punyamu.">
+  <meta name="theme-color" content="#0b3f37">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f6b5c'%3E%3Cpath d='M3 3h5v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tierlist.css">
+</head>
+<body>
+  <header class="kepala">
+    <a class="kembali" href="koleksi.html#tier">← Kembali ke koleksi</a>
+    <div class="kepala-isi">
+      <div>
+        <h1>Menurut kamu, mana yang S?</h1>
+        <p>Susun tier list apa saja, tulis alasannya, lalu bagikan.</p>
+        <a class="ajakan" href="#buat">Buat tier list</a>
+      </div>
+      <figure>
+        <figcaption>Contoh: teman begadang ngoding</figcaption>
+        <div id="contoh"></div>
+      </figure>
+    </div>
+  </header>
+  <main>
+    <section id="buat" aria-labelledby="judul-buat">
+      <h2 id="judul-buat">Buat tier list</h2>
+      <div id="akun"><p>Memuat akun…</p></div>
+      <div id="penyusun" hidden>
+        <form id="form-list">
+          <label for="judul-list">Judul</label>
+          <input id="judul-list" name="judul" maxlength="80" required placeholder="Misalnya: AI buat ngerjain tugas" autocomplete="off">
+          <label for="ket-list">Keterangan <span class="meta">(boleh kosong)</span></label>
+          <input id="ket-list" name="keterangan" maxlength="300" placeholder="Dinilai dari apa?" autocomplete="off">
+        </form>
+        <div class="meja">
+          <form id="form-item">
+            <h3 id="judul-item">Tambah item</h3>
+            <label for="nama-item">Nama</label>
+            <input id="nama-item" name="nama" maxlength="60" required list="saran-item" autocomplete="off">
+            <datalist id="saran-item"></datalist>
+            <fieldset class="pilih-tier">
+              <legend>Tier</legend>
+              <label><input type="radio" name="tier" value="S" required>S</label>
+              <label><input type="radio" name="tier" value="A">A</label>
+              <label><input type="radio" name="tier" value="B">B</label>
+              <label><input type="radio" name="tier" value="C">C</label>
+              <label><input type="radio" name="tier" value="D">D</label>
+            </fieldset>
+            <label for="alasan-item">Alasan</label>
+            <textarea id="alasan-item" name="alasan" maxlength="300" rows="3" required placeholder="Kenapa di tier itu?"></textarea>
+            <div class="aksi">
+              <button class="tombol utama" id="simpan-item" type="submit">Taruh di papan</button>
+              <button class="tombol" id="batal-item" type="button" hidden>Batal</button>
+              <button class="tombol" id="hapus-item" type="button" hidden>Hapus item</button>
+            </div>
+          </form>
+          <div>
+            <div id="papan-susun"></div>
+            <p class="meta" id="ket-papan">Tekan item untuk mengubahnya. Di laptop bisa digeser, atau pakai tombol panah.</p>
+          </div>
+        </div>
+        <div class="aksi kirim">
+          <button class="tombol utama" id="kirim-list" type="submit" form="form-list">Kirim tier list</button>
+          <button class="tombol" id="kosongkan" type="button">Mulai dari kosong</button>
+          <p class="meta" id="ket-kirim"></p>
+        </div>
+      </div>
+    </section>
+    <section id="moderasi" hidden aria-labelledby="judul-moderasi">
+      <h2 id="judul-moderasi">Perlu kamu cek</h2>
+      <div class="kumpulan" id="daftar-moderasi"></div>
+    </section>
+    <section id="milikku" hidden aria-labelledby="judul-milikku">
+      <h2 id="judul-milikku">Punya kamu</h2>
+      <div class="kumpulan" id="daftar-milikku"></div>
+    </section>
+    <section aria-labelledby="judul-publik">
+      <h2 id="judul-publik">Dari kontributor</h2>
+      <div class="kumpulan" id="daftar-publik"><p>Memuat tier list…</p></div>
+      <button class="tombol" id="muat-lagi" type="button" hidden>Muat lagi</button>
+    </section>
+  </main>
+  <div id="status" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous" defer></script>
+  <script src="data/logo.js" defer></script>
+  <script src="data/tier.js" defer></script>
+  <script src="akun.js" defer></script>
+  <script src="tierlist.js" defer></script>
+</body>
+</html>
