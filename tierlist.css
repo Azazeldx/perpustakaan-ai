@@ -22,6 +22,37 @@ main > section > h2 { margin-bottom: 20px; font-size: clamp(30px, 3.8vw, 56px); 
 .oleh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .oleh img { width: 32px; height: 32px; border-radius: 50%; background: var(--border); object-fit: cover; }
 
+#pilih-kategori { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 28px 0 0; padding: 0; border: 0; }
+#pilih-kategori legend { margin-bottom: 12px; padding: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+#pilih-kategori label { position: relative; display: grid; align-content: start; gap: 2px; padding: 16px; background: var(--surface); cursor: pointer; }
+#pilih-kategori input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#pilih-kategori strong { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+#pilih-kategori label:hover { background: #d3ebe5; }
+#pilih-kategori label:has(:checked) { background: var(--accent-ink); color: #fff; }
+#pilih-kategori label:has(:checked) .meta { color: #d3ebe5; }
+#pilih-kategori label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.deret-logo { display: flex; gap: 4px; margin-bottom: 10px; }
+#saring { flex-wrap: wrap; margin-bottom: 16px; }
+#saring label { min-height: 44px; padding-inline: 14px; font-size: 15px; }
+
+.cari-item { position: relative; }
+#logo-item { position: absolute; top: 6px; left: 6px; pointer-events: none; }
+#logo-item:not(:empty) + input { padding-left: 52px; }
+#kotak-saran { position: absolute; top: calc(100% + 6px); left: 0; z-index: 4; width: min(480px, calc(100vw - 72px)); background: var(--surface); box-shadow: 0 12px 40px rgb(11 63 55 / .28); }
+#ket-saran { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+#saran-item { max-height: min(420px, 50dvh); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+#saran-item:not(:has(> li:not([hidden]))) { display: none; }
+#saran-item li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; cursor: pointer; }
+#saran-item li:hover { background: var(--accent-soft); }
+#saran-item li.aktif { background: #d3ebe5; }
+#saran-item li[aria-selected="true"] { box-shadow: inset 4px 0 var(--accent); }
+#saran-item li[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+#saran-item li[aria-disabled="true"] .saran-nilai { font-size: 0; }
+#saran-item li[aria-disabled="true"] .saran-nilai::after { content: "Sudah di papan"; font-size: 13px; }
+#saran-item .ubin { width: 40px; height: 40px; border: 1px solid var(--border); background: #fff; }
+.saran-teks { display: grid; line-height: 1.3; }
+.saran-nilai { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 form label, .pilih-tier legend { font-weight: 600; }
 form input:not([type="radio"]), form textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 0; background: var(--surface); color: inherit; font: inherit; }
@@ -103,6 +134,7 @@ form textarea { resize: vertical; }
   .lajur, .pilih-tier label { transition: background-color .15s; }
 }
 @media (max-width: 900px) {
+  #pilih-kategori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kepala-isi, .meja { grid-template-columns: minmax(0, 1fr); }
   #form-item { position: static; }
 }

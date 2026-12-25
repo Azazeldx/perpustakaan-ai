@@ -3,6 +3,7 @@ create table public.tierlist (
   pengguna uuid not null references auth.users on delete cascade,
   nama text not null,
   foto text,
+  kategori text not null default 'model' check (kategori in ('model', 'skill', 'framework', 'harness')),
   judul text not null check (char_length(judul) between 1 and 80 and judul ~ '\S'),
   keterangan text not null default '' check (char_length(keterangan) <= 300),
   isi jsonb not null check (jsonb_typeof(isi) = 'array' and jsonb_array_length(isi) between 2 and 40),
@@ -12,6 +13,7 @@ create table public.tierlist (
 );
 create index tierlist_pengguna on public.tierlist (pengguna, diubah_pada desc);
 create index tierlist_status on public.tierlist (status, diubah_pada desc);
+create index tierlist_kategori on public.tierlist (kategori, diubah_pada desc) where status = 'tampil';
 
 create function private.siapkan_tierlist() returns trigger
 language plpgsql volatile security definer set search_path = '' as $$
@@ -33,7 +35,7 @@ begin
     if tg_op = 'INSERT' or peran in ('anon', 'authenticated') then
       raise exception 'Masuk dengan Google dulu';
     end if;
-    if (new.judul, new.keterangan, new.isi) is not distinct from (old.judul, old.keterangan, old.isi) then
+    if (new.kategori, new.judul, new.keterangan, new.isi) is not distinct from (old.kategori, old.judul, old.keterangan, old.isi) then
       new.nama := old.nama;
       new.foto := old.foto;
       new.diubah_pada := old.diubah_pada;
@@ -46,7 +48,7 @@ begin
       if not admin and new.status is distinct from old.status then
         raise exception 'Hanya admin yang bisa mengubah status' using errcode = '42501';
       end if;
-      if (new.judul, new.keterangan, new.isi) is not distinct from (old.judul, old.keterangan, old.isi) then
+      if (new.kategori, new.judul, new.keterangan, new.isi) is not distinct from (old.kategori, old.judul, old.keterangan, old.isi) then
         if admin then
           new.nama := old.nama;
           new.foto := old.foto;
@@ -71,7 +73,7 @@ begin
       raise exception 'Masuk dengan Google dulu';
     end if;
 
-    if tg_op = 'UPDATE' and (new.judul, new.keterangan, new.isi) is not distinct from (old.judul, old.keterangan, old.isi) then
+    if tg_op = 'UPDATE' and (new.kategori, new.judul, new.keterangan, new.isi) is not distinct from (old.kategori, old.judul, old.keterangan, old.isi) then
       new.nama := old.nama;
       new.foto := old.foto;
       new.status := old.status;
@@ -166,10 +168,10 @@ for each row execute function private.siapkan_tierlist();
 
 alter table public.tierlist enable row level security;
 revoke all on public.tierlist from public, anon, authenticated;
-grant select (id, nama, foto, judul, keterangan, isi, status, dibuat_pada, diubah_pada) on public.tierlist to anon;
+grant select (id, nama, foto, kategori, judul, keterangan, isi, status, dibuat_pada, diubah_pada) on public.tierlist to anon;
 grant select, delete on public.tierlist to authenticated;
-grant insert (judul, keterangan, isi) on public.tierlist to authenticated;
-grant update (judul, keterangan, isi, status) on public.tierlist to authenticated;
+grant insert (kategori, judul, keterangan, isi) on public.tierlist to authenticated;
+grant update (kategori, judul, keterangan, isi, status) on public.tierlist to authenticated;
 
 create policy "baca yang tampil" on public.tierlist for select to anon
 using (status = 'tampil');

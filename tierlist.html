@@ -33,6 +33,9 @@
     <section id="buat" aria-labelledby="judul-buat">
       <h2 id="judul-buat">Buat tier list</h2>
       <div id="akun"><p>Memuat akun…</p></div>
+      <fieldset id="pilih-kategori" hidden>
+        <legend>Mau menilai apa?</legend>
+      </fieldset>
       <div id="penyusun" hidden>
         <form id="form-list">
           <label for="judul-list">Judul</label>
@@ -44,9 +47,15 @@
           <form id="form-item">
             <h3 id="judul-item">Tambah item</h3>
             <p id="ket-item">Isi satu hal yang mau kamu nilai, lalu taruh di papan. Ulangi untuk yang berikutnya.</p>
-            <label for="nama-item">Nama</label>
-            <input id="nama-item" name="nama" maxlength="60" required list="saran-item" autocomplete="off" placeholder="Misalnya: Codex">
-            <datalist id="saran-item"></datalist>
+            <label for="nama-item" id="label-nama">Nama</label>
+            <div class="cari-item">
+              <span id="logo-item"></span>
+              <input id="nama-item" name="nama" maxlength="60" required autocomplete="off" role="combobox" aria-expanded="false" aria-controls="saran-item" aria-autocomplete="list">
+              <div id="kotak-saran" hidden>
+                <p class="meta" id="ket-saran" role="status"></p>
+                <ul id="saran-item" role="listbox" aria-labelledby="label-nama"></ul>
+              </div>
+            </div>
             <fieldset class="pilih-tier">
               <legend>Tier <span class="meta">(S paling bagus, D paling bawah)</span></legend>
               <label><input type="radio" name="tier" value="S" required>S</label>
@@ -85,6 +94,7 @@
     </section>
     <section aria-labelledby="judul-publik">
       <h2 id="judul-publik">Dari kontributor</h2>
+      <fieldset id="saring" class="segmen"><legend class="sr-only">Saring kategori</legend></fieldset>
       <div class="kumpulan" id="daftar-publik"><p>Memuat tier list…</p></div>
       <button class="tombol" id="muat-lagi" type="button" hidden>Muat lagi</button>
     </section>
@@ -93,6 +103,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous" defer></script>
   <script src="data/logo.js" defer></script>
   <script src="data/tier.js" defer></script>
+  <script src="data/model-lain.js" defer></script>
+  <script src="data/framework.js" defer></script>
   <script src="kunci.js" defer></script>
   <script src="akun.js" defer></script>
   <script src="tierlist.js" defer></script>

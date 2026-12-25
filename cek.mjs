@@ -214,6 +214,16 @@ for (const k of TIER_STACK) {
     if (p.logo) cekLogo(p.nama, Object.hasOwn(logo, p.logo) ? logo[p.logo] : p.logo);
   }
 }
+const { MODEL_LAIN, FRAMEWORK } = vm.runInNewContext(`${["model-lain.js", "framework.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ MODEL_LAIN, FRAMEWORK })`);
+for (const [bagian, daftar] of [["MODEL_LAIN", [...model, ...MODEL_LAIN]], ["FRAMEWORK", FRAMEWORK]]) {
+  assert.equal(new Set(daftar.map((d) => d.nama.toLowerCase())).size, daftar.length, `${bagian}: ada nama yang dobel`);
+  for (const d of daftar) {
+    cekTeks(`${bagian} "${d.nama}"`, d, ["nama", "catatan"]);
+    assert.ok(d.nama.length <= 60, `${bagian} "${d.nama}": nama maksimal 60 karakter`);
+    if (d.logo) cekLogo(d.nama, d.logo);
+  }
+  console.log(`${bagian}: ${daftar.length} oke`);
+}
 const { SKILL, TAHAP, KARIR, KUIS } = vm.runInNewContext(`${["karir.js", "karir-1.js", "karir-2.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ SKILL, TAHAP, KARIR, KUIS })`);
 const tampilanKarir = readFileSync(new URL("karir.js", import.meta.url), "utf8");
 const skillTerpakai = new Set();

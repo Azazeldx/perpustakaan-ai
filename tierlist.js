@@ -1,15 +1,30 @@
 const TINGKAT = ["S", "A", "B", "C", "D"];
 const STATUS_LIST = { menunggu: "Menunggu dicek", tampil: "Tampil", ditolak: "Ditolak" };
-const KOLOM = "id,nama,foto,judul,keterangan,isi,status,diubah_pada";
+const KATEGORI = {
+  model: { label: "Model AI", isi: "Claude, GPT, Gemini, dan ratusan lainnya", logo: ["Claude Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Neon"], cari: "Cari Claude, GPT, atau Kimi", judul: "AI buat ngerjain tugas", angka: "Angka: skor kecerdasan Artificial Analysis" },
+  skill: { label: "Skill", isi: "Skill dan plugin untuk AI agent", logo: ["ponytail", "superpowers", "taste-skill"], cari: "Cari ponytail atau superpowers", judul: "Skill yang wajib dipasang", angka: "Angka: bintang GitHub" },
+  framework: { label: "Framework", isi: "Web, backend, CSS, mobile, dan desktop", logo: ["Next.js", "Laravel", "Vue"], cari: "Cari Next.js atau Laravel", judul: "Framework buat web portofolio", angka: "" },
+  harness: { label: "Agent harness", isi: "Aplikasi yang menjalankan AI agent", logo: ["Claude Code", "Codex", "OpenCode"], cari: "Cari Claude Code atau Codex", judul: "Harness paling enak dipakai", angka: "Angka: tugas coding yang selesai" },
+};
+const KOLOM = "id,nama,foto,kategori,judul,keterangan,isi,status,diubah_pada";
 const PER_MUAT = 30;
-const logoNama = new Map([...Object.entries(LOGO), ...TIER.map((t) => [t.nama, t.logo])]
+const logoNama = new Map([...Object.entries(LOGO), ...[...MODEL_LAIN, ...FRAMEWORK, ...TIER].map((t) => [t.nama, t.logo])]
   .filter(([, berkas]) => berkas).map(([nama, berkas]) => [nama.toLowerCase(), berkas]));
 const cari = (id) => document.getElementById(id);
 const formList = cari("form-list");
 const formItem = cari("form-item");
 const papanSusun = cari("papan-susun");
 const bolehGerak = matchMedia("(prefers-reduced-motion: no-preference)");
-let draf = { id: null, judul: "", keterangan: "", isi: [] };
+const inputNama = cari("nama-item");
+const kotakSaran = cari("kotak-saran");
+const daftarSaran = cari("saran-item");
+const drafKosong = (kategori = "") => ({ id: null, kategori, judul: "", keterangan: "", isi: [] });
+let draf = drafKosong();
+let saran = [];
+let saranAktif = null;
+let kategoriSaran = "";
+let saringan = "";
+let muatanPublik = 0;
 let kartuSusun = new Map();
 let disunting = null;
 let diseret = null;
@@ -65,15 +80,159 @@ function simpanDraf() {
 function bacaDraf() {
   try {
     const isi = JSON.parse(localStorage.getItem(kunciDraf()));
-    if (Array.isArray(isi?.isi) && isi.isi.every((i) => typeof i?.nama === "string" && i.nama && typeof i.alasan === "string" && TINGKAT.includes(i.tier))) return isi;
+    if (Array.isArray(isi?.isi) && isi.isi.every((i) => typeof i?.nama === "string" && i.nama && typeof i.alasan === "string" && TINGKAT.includes(i.tier))) {
+      return { ...isi, kategori: Object.hasOwn(KATEGORI, isi.kategori ?? "") ? isi.kategori : isi.isi.length ? "model" : "" };
+    }
   } catch {}
-  return { id: null, judul: "", keterangan: "", isi: [] };
+  return drafKosong();
+}
+
+function bersihkanKata(teks) {
+  return teks.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, "");
+}
+
+function muatSkrip(src) {
+  return new Promise((resolve, reject) => {
+    document.head.append(Object.assign(document.createElement("script"), { src, onload: resolve, onerror: () => reject(new Error("Daftar skill gagal dimuat. Refresh halaman ini.")) }));
+  });
+}
+
+let skillDimuat;
+async function daftarSkill() {
+  skillDimuat ??= (async () => {
+    for (const berkas of ["alat", "repo-1", "repo-2", "repo-3", "repo-4", "status"]) await muatSkrip(`data/${berkas}.js`);
+  })();
+  await skillDimuat;
+  const angka = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 0 });
+  return REPO.filter((r) => /skill/i.test(r.jenis))
+    .map((r) => ({ nama: r.nama, catatan: r.kategori, bintang: STATUS.repo[r.nama]?.bintang ?? 0 }))
+    .sort((a, b) => b.bintang - a.bintang)
+    .map((r) => ({ ...r, nilai: r.bintang ? angka.format(r.bintang) : "" }));
+}
+
+function daftarPilihan(kategori) {
+  const skor = (m) => Number.parseFloat(m.nilai.replace(",", ".")) || 0;
+  if (kategori === "model") return [...TIER.filter((t) => t.kategori === "Model AI"), ...MODEL_LAIN].sort((a, b) => skor(b) - skor(a));
+  if (kategori === "harness") return TIER.filter((t) => t.kategori === "Harness");
+  return kategori === "framework" ? FRAMEWORK : daftarSkill();
+}
+
+async function siapkanSaran(kategori) {
+  if (kategoriSaran === kategori) return;
+  kategoriSaran = kategori;
+  saran = [];
+  daftarSaran.replaceChildren();
+  try {
+    const pilihan = await daftarPilihan(kategori);
+    if (kategoriSaran !== kategori) return;
+    saran = pilihan.map((p, i) => {
+      const node = elemen("li");
+      node.id = `saran-${i}`;
+      node.role = "option";
+      const teks = elemen("span", undefined, "saran-teks");
+      teks.append(elemen("strong", p.nama), elemen("span", p.catatan ?? "", "meta"));
+      node.append(ubin(p.nama), teks, elemen("span", p.nilai ?? "", "saran-nilai"));
+      node.addEventListener("click", () => pilihSaran(satu));
+      const satu = { nama: p.nama, node, kunci: bersihkanKata(`${p.nama} ${p.catatan ?? ""}`) };
+      return satu;
+    });
+    daftarSaran.append(...saran.map((s) => s.node));
+    if (!kotakSaran.hidden) bukaSaran();
+  } catch (error) {
+    kategoriSaran = "";
+    pesan(error.message, true);
+  }
+}
+
+function perbaruiLogo() {
+  const nama = inputNama.value.trim();
+  cari("logo-item").replaceChildren(nama ? ubin(nama) : "");
+}
+
+function tandaiSaran(baru) {
+  saranAktif?.node.classList.remove("aktif");
+  saranAktif = baru ?? null;
+  saranAktif?.node.classList.add("aktif");
+  if (saranAktif) {
+    inputNama.setAttribute("aria-activedescendant", saranAktif.node.id);
+    saranAktif.node.scrollIntoView({ block: "nearest" });
+  } else inputNama.removeAttribute("aria-activedescendant");
+}
+
+function bukaSaran() {
+  const semuanya = kotakSaran.hidden && saran.some((s) => s.nama === inputNama.value);
+  const kata = semuanya ? [] : bersihkanKata(inputNama.value).split(/\s+/).filter(Boolean);
+  const terpakai = new Set(draf.isi.filter((i) => i !== disunting).map((i) => i.nama.toLowerCase()));
+  let jumlah = 0;
+  for (const s of saran) {
+    s.node.hidden = !kata.every((k) => s.kunci.includes(k));
+    s.node.ariaDisabled = String(terpakai.has(s.nama.toLowerCase()));
+    s.node.ariaSelected = String(s.nama === inputNama.value);
+    jumlah += !s.node.hidden;
+  }
+  const { label, angka } = KATEGORI[draf.kategori];
+  cari("ket-saran").textContent = !saran.length ? "Memuat daftar…"
+    : !jumlah ? "Tidak ada di daftar, tapi nama ini tetap bisa dipakai."
+    : `${jumlah} ${label.toLowerCase().replace("ai", "AI")}${angka ? `. ${angka}` : ""}`;
+  kotakSaran.hidden = false;
+  inputNama.ariaExpanded = "true";
+  tandaiSaran();
+}
+
+function tutupSaran() {
+  kotakSaran.hidden = true;
+  inputNama.ariaExpanded = "false";
+  tandaiSaran();
+}
+
+function pilihSaran(s) {
+  if (s.node.ariaDisabled === "true") return;
+  inputNama.value = s.nama;
+  perbaruiLogo();
+  tutupSaran();
+}
+
+function tombolSaran(event) {
+  if (event.key === "Escape" && !kotakSaran.hidden) {
+    event.preventDefault();
+    return tutupSaran();
+  }
+  if (event.key === "Enter" && saranAktif) {
+    event.preventDefault();
+    return pilihSaran(saranAktif);
+  }
+  const arah = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!arah) return;
+  event.preventDefault();
+  if (kotakSaran.hidden) bukaSaran();
+  const terlihat = saran.filter((s) => !s.node.hidden && s.node.ariaDisabled !== "true");
+  const posisi = terlihat.indexOf(saranAktif);
+  tandaiSaran(terlihat.at(posisi < 0 ? (arah > 0 ? 0 : -1) : (posisi + arah) % terlihat.length));
+}
+
+function gantiKategori(event) {
+  const kategori = event.target.value;
+  if (draf.isi.length && !confirm("Papan akan dikosongkan karena kategorinya berbeda. Lanjut?")) {
+    cari("pilih-kategori").querySelector(`[value="${draf.kategori}"]`).checked = true;
+    return;
+  }
+  simpanDraf();
+  pakaiDraf({ ...draf, kategori, isi: [] });
 }
 
 function pakaiDraf(baru) {
   draf = baru;
   formList.elements.judul.value = draf.judul ?? "";
   formList.elements.keterangan.value = draf.keterangan ?? "";
+  cari("penyusun").hidden = !draf.kategori;
+  cari("pilih-kategori").querySelectorAll("input").forEach((input) => { input.checked = input.value === draf.kategori; });
+  if (draf.kategori) {
+    const { label, cari: contohCari, judul } = KATEGORI[draf.kategori];
+    cari("label-nama").textContent = `Nama ${label.toLowerCase().replace("ai", "AI")}`;
+    inputNama.placeholder = contohCari;
+    formList.elements.judul.placeholder = `Misalnya: ${judul}`;
+    siapkanSaran(draf.kategori);
+  }
   cari("judul-buat").textContent = draf.id ? "Edit tier list" : "Buat tier list";
   cari("kirim-list").textContent = draf.id ? "Simpan perubahan" : "Kirim tier list";
   cari("kosongkan").textContent = draf.id ? "Batal mengedit" : "Mulai dari kosong";
@@ -150,6 +309,7 @@ function gambarPapan() {
 function sunting(item) {
   disunting = item;
   for (const kolom of ["nama", "tier", "alasan"]) formItem.elements[kolom].value = item[kolom];
+  perbaruiLogo();
   cari("judul-item").textContent = `Ubah ${item.nama}`;
   cari("simpan-item").textContent = "Simpan item";
   cari("batal-item").hidden = cari("hapus-item").hidden = false;
@@ -161,6 +321,7 @@ function sunting(item) {
 function selesaiSunting() {
   disunting = null;
   formItem.reset();
+  perbaruiLogo();
   cari("judul-item").textContent = "Tambah item";
   cari("simpan-item").textContent = "Taruh di papan";
   cari("batal-item").hidden = cari("hapus-item").hidden = true;
@@ -189,7 +350,7 @@ function simpanItem(event) {
 
 function kosongkan() {
   if (draf.isi.length && !confirm(draf.id ? "Batal mengedit? Perubahanmu hilang, versi yang sudah terkirim tetap ada." : "Hapus semua isi draf ini?")) return;
-  pakaiDraf({ id: null, judul: "", keterangan: "", isi: [] });
+  pakaiDraf(drafKosong());
 }
 
 async function kirim(event) {
@@ -202,7 +363,7 @@ async function kirim(event) {
   }
   if (draf.isi.length < 2) return pesan("Isi minimal 2 item.", true);
   const tombolKirim = cari("kirim-list");
-  const isi = { judul, keterangan: formList.elements.keterangan.value.trim(), isi: TINGKAT.flatMap((tier) => draf.isi.filter((i) => i.tier === tier)) };
+  const isi = { kategori: draf.kategori, judul, keterangan: formList.elements.keterangan.value.trim(), isi: TINGKAT.flatMap((tier) => draf.isi.filter((i) => i.tier === tier)) };
   tombolKirim.disabled = true;
   try {
     if (draf.id) {
@@ -216,7 +377,7 @@ async function kirim(event) {
       const { error } = await klien.from("tierlist").insert(isi);
       if (error) throw error;
     }
-    pakaiDraf({ id: null, judul: "", keterangan: "", isi: [] });
+    pakaiDraf(drafKosong());
     pesan(admin ? "Tier list kamu sudah tampil." : "Terkirim. Tier list kamu tampil setelah dicek admin.");
     await muatSemua();
     cari("milikku").scrollIntoView();
@@ -242,7 +403,7 @@ function ubahStatus(list, status) {
 
 function editList(list) {
   if (draf.isi.length && draf.id !== list.id && !confirm("Draf yang belum terkirim akan diganti. Lanjut?")) return;
-  pakaiDraf({ id: list.id, judul: list.judul, keterangan: list.keterangan, isi: structuredClone(list.isi) });
+  pakaiDraf({ id: list.id, kategori: list.kategori, judul: list.judul, keterangan: list.keterangan, isi: structuredClone(list.isi) });
   cari("buat").scrollIntoView();
 }
 
@@ -266,7 +427,7 @@ function kartuList(list, milikSendiri) {
   const kartu = elemen("details", undefined, "daftar-tier");
   const ringkas = elemen("summary");
   const oleh = elemen("p", undefined, "oleh");
-  oleh.append(fotoAkun(list.foto), elemen("span", list.nama), elemen("span", formatTanggal(list.diubah_pada), "meta"));
+  oleh.append(fotoAkun(list.foto), elemen("span", list.nama), elemen("span", `${KATEGORI[list.kategori].label}, ${formatTanggal(list.diubah_pada)}`, "meta"));
   const puncak = TINGKAT.find((tier) => list.isi.some((i) => i.tier === tier));
   const unggulan = list.isi.filter((i) => i.tier === puncak);
   const jagoan = elemen("p", undefined, "jagoan");
@@ -299,24 +460,37 @@ function isiDaftar(id, { data, error }, kosong, milikSendiri = false) {
     : data.map((list) => kartuList(list, milikSendiri))));
 }
 
-async function muatSemua() {
-  const [publik, milikku, moderasi] = await Promise.all([
-    ambilList().eq("status", "tampil").range(0, PER_MUAT - 1),
-    pengguna ? ambilList().eq("pengguna", pengguna.id) : null,
-    admin ? ambilList().eq("status", "menunggu") : null,
-  ]);
-  isiDaftar("daftar-publik", publik, "Belum ada tier list. Punyamu bisa jadi yang pertama.");
+function ambilPublik(mulaiDari) {
+  const permintaan = ambilList().eq("status", "tampil").range(mulaiDari, mulaiDari + PER_MUAT - 1);
+  return saringan ? permintaan.eq("kategori", saringan) : permintaan;
+}
+
+async function muatPublik() {
+  const urutan = ++muatanPublik;
+  const publik = await ambilPublik(0);
+  if (urutan !== muatanPublik) return;
+  isiDaftar("daftar-publik", publik, `Belum ada tier list${saringan ? ` ${KATEGORI[saringan].label}` : ""}. Punyamu bisa jadi yang pertama.`);
   jumlahPublik = publik.data?.length ?? 0;
   cari("muat-lagi").hidden = jumlahPublik < PER_MUAT;
+}
+
+async function muatSemua() {
+  const [milikku, moderasi] = await Promise.all([
+    pengguna ? ambilList().eq("pengguna", pengguna.id) : null,
+    admin ? ambilList().eq("status", "menunggu") : null,
+    muatPublik(),
+  ]);
   if (milikku) isiDaftar("daftar-milikku", milikku, "Kamu belum mengirim tier list.", true);
   if (moderasi) isiDaftar("daftar-moderasi", moderasi, "Tidak ada yang menunggu.");
 }
 
 async function muatLagi() {
   const tombolMuat = cari("muat-lagi");
+  const urutan = muatanPublik;
   tombolMuat.disabled = true;
-  const { data, error } = await ambilList().eq("status", "tampil").range(jumlahPublik, jumlahPublik + PER_MUAT - 1);
+  const { data, error } = await ambilPublik(jumlahPublik);
   tombolMuat.disabled = false;
+  if (urutan !== muatanPublik) return;
   if (error) return pesan(pesanError(error), true);
   cari("daftar-publik").append(...data.map((list) => kartuList(list)));
   jumlahPublik += data.length;
@@ -340,18 +514,26 @@ async function bukaDariLink() {
   bagian.scrollIntoView();
 }
 
+function pilihanRadio(nama, nilai) {
+  const label = elemen("label");
+  label.append(Object.assign(document.createElement("input"), { type: "radio", name: nama, value: nilai }));
+  return label;
+}
+
 function siapkanPenyusun() {
   const metadata = pengguna.user_metadata || {};
   const baris = elemen("p", undefined, "oleh");
   baris.append(fotoAkun(metadata.avatar_url), elemen("span", `Tampil atas nama ${metadata.full_name || metadata.name || "akun Google-mu"}`), tombolKeluar());
   cari("akun").replaceChildren(baris);
-  cari("saran-item").append(...[...new Set([...TIER.map((t) => t.nama), ...Object.keys(LOGO)])].map((nama) => {
-    const saran = elemen("option");
-    saran.value = nama;
-    return saran;
+  cari("pilih-kategori").append(...Object.entries(KATEGORI).map(([id, k]) => {
+    const pilihan = pilihanRadio("kategori", id);
+    const logo = elemen("span", undefined, "deret-logo");
+    logo.append(...k.logo.map(ubin));
+    pilihan.append(logo, elemen("strong", k.label), elemen("span", k.isi, "meta"));
+    return pilihan;
   }));
   cari("ket-kirim").textContent = admin ? "Kamu admin, jadi langsung tampil." : "Dicek admin dulu sebelum tampil. Kalau diedit, dicek lagi.";
-  cari("penyusun").hidden = cari("milikku").hidden = false;
+  cari("pilih-kategori").hidden = cari("milikku").hidden = false;
   cari("moderasi").hidden = !admin;
   pakaiDraf(bacaDraf());
 }
@@ -363,6 +545,12 @@ function tampilkanMasuk() {
 }
 
 async function mulai() {
+  cari("saring").append(...[["", { label: "Semua" }], ...Object.entries(KATEGORI)].map(([id, { label }]) => {
+    const pilihan = pilihanRadio("saring", id);
+    pilihan.firstChild.checked = !id;
+    pilihan.append(label);
+    return pilihan;
+  }));
   cari("contoh").append(papan([
     { nama: "Astro", tier: "S", alasan: "Hasilnya ringan, pas buat halaman yang jarang berubah." },
     { nama: "Next.js", tier: "A", alasan: "Enak kalau nanti mau tambah blog atau login." },
@@ -396,6 +584,19 @@ papanSusun.addEventListener("drop", (event) => {
     return event.clientY < kotak.top || (event.clientY <= kotak.bottom && event.clientX < kotak.left + kotak.width / 2);
   }));
   diseret = null;
+});
+inputNama.addEventListener("input", () => {
+  perbaruiLogo();
+  bukaSaran();
+});
+inputNama.addEventListener("click", () => kotakSaran.hidden && bukaSaran());
+inputNama.addEventListener("keydown", tombolSaran);
+inputNama.addEventListener("blur", tutupSaran);
+kotakSaran.addEventListener("mousedown", (event) => event.preventDefault());
+cari("pilih-kategori").addEventListener("change", gantiKategori);
+cari("saring").addEventListener("change", (event) => {
+  saringan = event.target.value;
+  if (klien) muatPublik();
 });
 formItem.addEventListener("submit", simpanItem);
 formList.addEventListener("submit", kirim);
