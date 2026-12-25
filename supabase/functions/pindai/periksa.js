@@ -1,5 +1,6 @@
 const MAKS_BERKAS = 10 * 1024 * 1024;
 const MAKS_BONGKAR = 24 * 1024 * 1024;
+const MAKS_MEDIA = 50 * 1024 * 1024;
 const RUMIT = "Isinya terlalu besar atau rumit untuk dipindai.";
 const RUSAK = "Berkasnya rusak atau isinya tidak sesuai jenisnya.";
 
@@ -16,15 +17,16 @@ function latin1(data) {
 }
 
 function bongkar(Inflate, data, batas, cukup = Infinity) {
+  if (!data.length) tolak(RUSAK);
   const potongan = [];
   let ukuran = 0;
   const mesin = new Inflate((bagian) => {
     if (!bagian.length) return;
-    potongan.push(bagian.slice());
     ukuran += bagian.length;
     if (ukuran > batas) tolak(RUMIT);
+    potongan.push(bagian.slice());
   });
-  const langkah = cukup < Infinity ? 256 : 16384;
+  const langkah = cukup < Infinity ? 256 : 4096;
   for (let i = 0; i < data.length && ukuran < cukup; i += langkah) {
     mesin.push(data.subarray(i, i + langkah), cukup === Infinity && i + langkah >= data.length);
   }
@@ -42,7 +44,7 @@ const TANDA_PDF = [
   [/\/Launch(?![A-Za-z])/, "PDF berisi perintah menjalankan program."],
   [/\/EmbeddedFiles?(?![A-Za-z])|\/EF(?:\s|%[^\r\n]*[\r\n])*(?:<<|\d+\s+\d+\s+R)/, "PDF berisi berkas lain di dalamnya."],
   [/\/(?:RichMedia|Rendition)(?![A-Za-z])/, "PDF berisi media aktif."],
-  [/\/XFA(?=[\s[(<\/\d%])/, "PDF berisi formulir aktif (XFA)."],
+  [/\/XFA(?=[\s[(<\/%>\d])/, "PDF berisi formulir aktif (XFA)."],
   [/\/(?:SubmitForm|ImportData)(?![A-Za-z])/, "PDF berisi formulir yang mengirim data."],
   [/\/GoTo[RE](?![A-Za-z])/, "PDF membuka berkas lain."],
   [/\/Encrypt(?![A-Za-z])/, "PDF terkunci sandi, jadi isinya tidak bisa dipindai."],
@@ -58,74 +60,28 @@ function bukaKode(teks) {
 function cekTandaPdf(teks) {
   const normal = bukaKode(teks);
   for (const [pola, alasan] of TANDA_PDF) if (pola.test(normal)) tolak(alasan);
-}
-
-function bersihPdf(teks) {
-  let hasil = "";
-  let i = 0;
-  while (i < teks.length) {
-    const ch = teks[i];
-    if (ch === "%") {
-      while (i < teks.length && teks[i] !== "\n" && teks[i] !== "\r") i++;
-      hasil += " ";
-    } else if (ch === "(") {
-      let dalam = 1;
-      i++;
-      while (i < teks.length && dalam > 0) {
-        if (teks[i] === "\\") i += 2;
-        else {
-          if (teks[i] === "(") dalam++;
-          else if (teks[i] === ")") dalam--;
-          i++;
-        }
-      }
-      if (dalam !== 0) return null;
-      hasil += "()";
-    } else {
-      hasil += ch;
-      i++;
-    }
-  }
-  return hasil;
+  return normal;
 }
 
 function cekObjStm(mentah, adaSebelum) {
-  const normal = bukaKode(mentah);
-  if (!POLA_OBJSTM.test(normal)) return false;
-  let sisa = normal;
-  if (adaSebelum) {
-    const batasSebelum = normal.indexOf("endstream");
-    if (batasSebelum < 0) tolak(TERSEMBUNYI);
-    sisa = normal.slice(batasSebelum + 9);
+  const jeda = adaSebelum ? mentah.indexOf("endstream") : -1;
+  if (adaSebelum && jeda < 0) {
+    if (POLA_OBJSTM.test(bukaKode(mentah))) tolak(TERSEMBUNYI);
+    return false;
   }
-  const bersih = bersihPdf(sisa);
-  if (bersih === null) tolak(TERSEMBUNYI);
-  const letak = bersih.search(POLA_OBJSTM);
-  if (letak < 0) return false;
-  if (/endobj|endstream/.test(bersih.slice(letak)) || /%[^\r\n]*$/.test(sisa)) tolak(TERSEMBUNYI);
-  const kamus = bersih.slice(Math.max(bersih.lastIndexOf("endobj"), bersih.lastIndexOf("endstream"), 0));
-  let kedalaman = 0;
-  let adaKamus = false;
-  for (let i = 0; i < kamus.length; i++) {
-    if (kamus[i] === "<" && kamus[i + 1] === "<") {
-      kedalaman++;
-      adaKamus = true;
-      i++;
-    } else if (kamus[i] === ">" && kamus[i + 1] === ">") {
-      kedalaman--;
-      if (kedalaman < 0) tolak(TERSEMBUNYI);
-      i++;
-    }
-  }
-  if (!adaKamus || kedalaman !== 0 || !/>>\s*$/.test(kamus)) tolak(TERSEMBUNYI);
-  if (!/\/(?:Filter|FFilter|F)(?![A-Za-z])/.test(kamus)) return false;
-  const satu = kamus.match(/\/Filter(?![A-Za-z])/g)?.length === 1
-    && kamus.match(/\/FlateDecode(?![A-Za-z])/g)?.length === 1
-    && /\/Filter\s*(?:\/FlateDecode(?![A-Za-z])|\[\s*\/FlateDecode\s*\])/.test(kamus);
-  const parmBuruk = /\/DecodeParms\s*(?:\[\s*)?\d+\s+\d+\s+R/.test(kamus)
-    || /\/Predictor\s+(?!1(?:\s*(?:\/|>>)))/.test(kamus)
-    || /\/Predictor(?![A-Za-z\s])/.test(kamus);
-  if (!satu || parmBuruk || /\/(?:ASCII85|ASCIIHex|LZW|RunLength)Decode|\/(?:Crypt|FFilter|F|Fl|A85|AHx|LZW|RL)(?![A-Za-z])/.test(kamus)) tolak(TERSEMBUNYI);
+  const antar = jeda < 0 ? mentah : mentah.slice(jeda + 9);
+  if (!POLA_OBJSTM.test(bukaKode(antar))) return false;
+  const tutup = antar.lastIndexOf(">>");
+  if (tutup < 0 || !/^[\s\0]*$/.test(antar.slice(tutup + 2))) tolak(TERSEMBUNYI);
+  const buka = antar.lastIndexOf("<<", tutup);
+  if (buka < 0) tolak(TERSEMBUNYI);
+  const kamusMentah = antar.slice(buka, tutup + 2);
+  if (/[()%]/.test(kamusMentah) || kamusMentah.slice(2).includes("<<") || kamusMentah.slice(0, -2).includes(">>")) tolak(TERSEMBUNYI);
+  const kamus = bukaKode(kamusMentah);
+  if (!POLA_OBJSTM.test(kamus) || /\/(?:DecodeParms|DP|Predictor|Crypt|F|FFilter|FDecodeParms)(?![A-Za-z])/.test(kamus)) tolak(TERSEMBUNYI);
+  const filter = kamus.match(/\/Filter(?![A-Za-z])/g)?.length ?? 0;
+  if (!filter) return false;
+  if (filter !== 1 || !/\/Filter\s*(?:\/FlateDecode(?![A-Za-z])|\[\s*\/FlateDecode\s*\])/.test(kamus)) tolak(TERSEMBUNYI);
   return true;
 }
 
@@ -147,17 +103,17 @@ function periksaPdf(data, Inflate) {
     }
     const akhir = teks.indexOf("endstream", awal);
     const isi = data.subarray(awal + 2, akhir < 0 ? data.length : akhir);
-    let contoh;
-    try {
-      contoh = bongkar(Inflate, isi.subarray(0, 2048), sisa, 64);
-    } catch (galat) {
-      if (galat instanceof Tolak) throw galat;
-      if (wajib) tolak(TERSEMBUNYI);
-      continue;
-    }
-    if (!wajib && !/^[\s\0]*[\d%]/.test(latin1(contoh.subarray(0, 64)))) {
+    if (!wajib) {
+      let contoh;
+      try {
+        contoh = bongkar(Inflate, isi.subarray(0, 2048), sisa, 64);
+      } catch (galat) {
+        if (galat instanceof Tolak) throw galat;
+        continue;
+      }
       sisa -= contoh.length;
-      continue;
+      if (sisa < 0) tolak(RUMIT);
+      if (!/^[\s\0]*[\d%]/.test(latin1(contoh.subarray(0, 64)))) continue;
     }
     let penuh;
     try {
@@ -167,9 +123,11 @@ function periksaPdf(data, Inflate) {
       tolak(RUSAK);
     }
     sisa -= penuh.length;
-    cekTandaPdf(latin1(penuh));
+    if (POLA_OBJSTM.test(cekTandaPdf(latin1(penuh)))) tolak(TERSEMBUNYI);
   }
-  if (POLA_OBJSTM.test(bukaKode(teks.slice(sebelumnya)))) tolak(TERSEMBUNYI);
+  const akhirSebelumnya = sebelumnya > 0 ? teks.indexOf("endstream", sebelumnya) : -1;
+  const sisaAkhir = akhirSebelumnya >= 0 ? teks.slice(akhirSebelumnya + 9) : teks.slice(sebelumnya);
+  if (POLA_OBJSTM.test(bukaKode(sisaAkhir))) tolak(TERSEMBUNYI);
 }
 
 function daftarZip(data) {
@@ -183,10 +141,15 @@ function daftarZip(data) {
     }
   }
   if (akhir < 0) tolak(RUSAK);
+  if (lihat.getUint16(akhir + 4, true) !== 0 || lihat.getUint16(akhir + 6, true) !== 0) tolak(RUSAK);
   const jumlah = lihat.getUint16(akhir + 10, true);
-  let posisi = lihat.getUint32(akhir + 16, true);
-  if (!jumlah || jumlah > 2000 || posisi === 0xffffffff || lihat.getUint16(akhir + 8, true) !== jumlah) tolak(RUMIT);
-  const cdMulai = posisi;
+  if (lihat.getUint16(akhir + 8, true) !== jumlah) tolak(RUSAK);
+  const ukuranCd = lihat.getUint32(akhir + 12, true);
+  const cdMulai = lihat.getUint32(akhir + 16, true);
+  if (!jumlah || jumlah > 2000 || cdMulai === 0xffffffff || ukuranCd === 0xffffffff) tolak(RUMIT);
+  if (cdMulai + ukuranCd !== akhir) tolak(RUSAK);
+  let posisi = cdMulai;
+  let totalUkuran = 0;
   const hasil = new Map();
   for (let i = 0; i < jumlah; i++) {
     if (posisi + 46 > akhir || lihat.getUint32(posisi, true) !== 0x02014b50) tolak(RUSAK);
@@ -200,12 +163,17 @@ function daftarZip(data) {
     const nama = latin1(data.subarray(posisi + 46, posisi + 46 + panjangNama));
     if (bendera & 1) tolak("Berkasnya terkunci sandi, jadi isinya tidak bisa dipindai.");
     if (metode !== 0 && metode !== 8) tolak(RUSAK);
+    if (metode === 0 && padat !== ukuran) tolak(RUSAK);
     if (!/^[\x20-\x7e]+$/.test(nama) || /\\|^\/|(^|\/)\.\.(\/|$)|:/.test(nama) || hasil.has(nama.toLowerCase())) tolak(RUSAK);
-    if (lokal + 30 > data.length || lihat.getUint32(lokal, true) !== 0x04034b50) tolak(RUSAK);
+    if (nama.endsWith("/") && (padat > 0 || ukuran > 0)) tolak(RUSAK);
+    if (lokal + 30 > cdMulai || lihat.getUint32(lokal, true) !== 0x04034b50) tolak(RUSAK);
+    if (lihat.getUint16(lokal + 6, true) & 1) tolak("Berkasnya terkunci sandi, jadi isinya tidak bisa dipindai.");
     const namaLokal = lihat.getUint16(lokal + 26, true);
-    if (latin1(data.subarray(lokal + 30, lokal + 30 + namaLokal)) !== nama || lihat.getUint16(lokal + 8, true) !== metode) tolak(RUSAK);
+    if (lokal + 30 + namaLokal > cdMulai || latin1(data.subarray(lokal + 30, lokal + 30 + namaLokal)) !== nama || lihat.getUint16(lokal + 8, true) !== metode) tolak(RUSAK);
     const awal = lokal + 30 + namaLokal + lihat.getUint16(lokal + 28, true);
     if (awal + padat > cdMulai) tolak(RUSAK);
+    totalUkuran += ukuran;
+    if (totalUkuran > MAKS_MEDIA) tolak(RUMIT);
     hasil.set(nama.toLowerCase(), { nama, metode, ukuran, isi: data.subarray(awal, awal + padat) });
     posisi = selanjutnya;
   }
@@ -252,11 +220,12 @@ function bacaXml(entri, Inflate, batas) {
     tolak(RUSAK);
   }
   if (teks.includes("\0") || /<!(?:DOCTYPE|ENTITY)/i.test(teks) || /^\s*<\?xml[^>]*encoding\s*=\s*["'](?!utf-8["'])/i.test(teks)) tolak(RUSAK);
-  teks = teks.replace(/<!--[\s\S]*?-->/g, "");
+  teks = teks.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, (bagian) => bagian.startsWith("<!--") ? "" : bagian);
   return { ukuran: isi.length, teks: bukaEntitas(teks, false) };
 }
 
 const POLA_FIELD = /DDEAUTO|(?:^|[^A-Z])DDE(?:[^A-Z]|$)|INCLUDETEXT|INCLUDEPICTURE/i;
+const POLA_TAG = `(?:"[^"]*"|'[^']*'|[^>"'])*`;
 
 function periksaDocx(data, Inflate) {
   const entri = daftarZip(data);
@@ -268,16 +237,36 @@ function periksaDocx(data, Inflate) {
     if (!/\.(?:xml|rels|png|jpe?g|gif|bmp|tiff?|webp|svg|odttf)$/.test(nama)) tolak(`Dokumen berisi berkas yang tidak diizinkan: ${nama.split("/").pop().slice(0, 60)}`);
   }
   let sisa = MAKS_BONGKAR;
+  let sisaMedia = MAKS_MEDIA;
   for (const [nama, satu] of entri) {
-    if (!/\.(?:xml|rels|svg)$/.test(nama)) continue;
+    if (nama.endsWith("/")) continue;
+    if (!/\.(?:xml|rels|svg)$/.test(nama)) {
+      if (satu.metode === 8) {
+        let isi;
+        try {
+          isi = bongkar(Inflate, satu.isi, sisaMedia);
+        } catch (galat) {
+          if (galat instanceof Tolak) throw galat;
+          tolak(RUSAK);
+        }
+        if (isi.length !== satu.ukuran) tolak(RUSAK);
+        sisaMedia -= isi.length;
+      } else {
+        sisaMedia -= satu.ukuran;
+        if (sisaMedia < 0) tolak(RUMIT);
+      }
+      continue;
+    }
     const { ukuran, teks } = bacaXml(satu, Inflate, sisa);
     sisa -= ukuran;
+    sisaMedia -= ukuran;
+    if (sisaMedia < 0) tolak(RUMIT);
     if (nama === "[content_types].xml") {
       if (/macroEnabled|vbaProject|vbaData/i.test(teks)) tolak("Dokumen berisi macro.");
       if (/oleObject|activeX/i.test(teks)) tolak("Dokumen berisi objek tersemat, misalnya Excel atau ActiveX.");
       if (!teks.includes("wordprocessingml.document.main+xml")) tolak(RUSAK);
     } else if (nama.endsWith(".rels")) {
-      for (const [tag] of teks.matchAll(/<(?:[\w.-]+:)?Relationship\s(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)) {
+      for (const [tag] of teks.matchAll(new RegExp(`<(?:[\\w.-]+:)?Relationship\\s${POLA_TAG}>`, "gi"))) {
         const jenis = atribut(tag, "Type").split("/").pop().toLowerCase();
         if (/vba|macro/.test(jenis)) tolak("Dokumen berisi macro.");
         if (/oleobject|activex|afchunk|package$|^control$/.test(jenis)) tolak("Dokumen berisi objek tersemat, misalnya Excel atau ActiveX.");
@@ -286,17 +275,17 @@ function periksaDocx(data, Inflate) {
         if (keluar && !(jenis === "hyperlink" && /^(?:https?:\/\/|mailto:|#)/i.test(tujuan))) tolak("Dokumen mengambil isi dari luar, misalnya template atau gambar online.");
       }
     } else if (nama.endsWith(".svg")) {
-      if (/<(?:[\w.-]+:)?(?:script|foreignObject|iframe|object|embed)[\s>\/]|\son\w+\s*=|(?:java|vb)script:|data:\s*(?:text\/html|image\/svg)/i.test(teks)) tolak("Dokumen berisi gambar SVG aktif.");
+      if (/<(?:[\w.-]+:)?(?:script|foreignObject|iframe|object|embed|handler)[\s>\/]|[\s\/]on\w+\s*=|j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:|v\s*b\s*s\s*c\s*r\s*i\s*p\s*t\s*:|data\s*:\s*(?:text\/html|image\/svg)|\b(?:[\w.-]+:)?href\s*=\s*["']\s*(?:https?:|\/\/|\\\\)|url\(\s*["']?\s*(?:https?:|\/\/)/i.test(teks)) tolak("Dokumen berisi gambar SVG aktif.");
     } else {
       if (/<(?:[\w.-]+:)?(?:altChunk|OLEObject|control)[\s>\/]/i.test(teks)) tolak("Dokumen berisi objek tersemat, misalnya Excel atau ActiveX.");
-      const field = teks.replace(/<(?:[\w.-]+:)?fldChar\s(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, (tag) => (
+      const field = teks.replace(new RegExp(`<(?:[\\w.-]+:)?fldChar\\s${POLA_TAG}>`, "gi"), (tag) => (
         atribut(tag, "fldCharType").toLowerCase() === "begin" ? "\n<b>" : tag
       ))
         .split("\n<b>")
-        .map((bagian) => [...bagian.matchAll(/<(?:[\w.-]+:)?instrText(?:\s(?:"[^"]*"|'[^']*'|[^>"'])*)?>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>/gi)]
+        .map((bagian) => [...bagian.matchAll(new RegExp(`<(?:[\\w.-]+:)?instrText(?:\\s${POLA_TAG})?(?<!/)>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?instrText>`, "gi"))]
           .map((m) => bukaEntitas(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1"), true))
           .join(""));
-      const sederhana = [...teks.matchAll(/<(?:[\w.-]+:)?fldSimple\s(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)].map(([tag]) => atribut(tag, "instr"));
+      const sederhana = [...teks.matchAll(new RegExp(`<(?:[\\w.-]+:)?fldSimple\\s${POLA_TAG}>`, "gi"))].map(([tag]) => atribut(tag, "instr"));
       if ([...field, ...sederhana].some((f) => POLA_FIELD.test(f))) tolak("Dokumen berisi perintah yang mengambil data dari luar.");
     }
   }
@@ -310,7 +299,7 @@ function periksaTxt(data) {
   } catch {
     tolak("Berkas TXT ini bukan teks biasa. Simpan ulang sebagai UTF-8.");
   }
-  if (/[\0-\x08\x0b\x0e-\x1f]/.test(teks)) tolak("Berkas TXT ini bukan teks biasa. Simpan ulang sebagai UTF-8.");
+  if (/[\0-\x08\x0b\x0e-\x1f\x7f]/.test(teks)) tolak("Berkas TXT ini bukan teks biasa. Simpan ulang sebagai UTF-8.");
 }
 
 export function periksa(data, jenis, Inflate) {
