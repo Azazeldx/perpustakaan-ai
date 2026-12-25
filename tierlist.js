@@ -2,13 +2,13 @@ const TINGKAT = ["S", "A", "B", "C", "D"];
 const STATUS_LIST = { menunggu: "Menunggu dicek", tampil: "Tampil", ditolak: "Ditolak" };
 const KATEGORI = {
   model: { label: "Model AI", isi: "Claude, GPT, Gemini, dan ratusan lainnya", logo: ["Claude Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Neon"], cari: "Cari Claude, GPT, atau Kimi", judul: "AI buat ngerjain tugas", angka: "Angka: skor kecerdasan Artificial Analysis, model lama tidak punya" },
-  skill: { label: "Skill", isi: "Skill dan plugin untuk AI agent", logo: ["ponytail", "superpowers", "taste-skill"], cari: "Cari ponytail atau superpowers", judul: "Skill yang wajib dipasang", angka: "Angka: bintang GitHub" },
+  skill: { label: "Skill", isi: "Skill dan plugin untuk AI agent", logo: ["ponytail", "superpowers", "taste-skill"], cari: "Cari ponytail atau superpowers", judul: "Skill yang wajib dipasang", angka: "Angka: bintang GitHub untuk repo, skill satuan memakai jumlah pemasangan" },
   framework: { label: "Framework", isi: "Web, backend, CSS, mobile, dan desktop", logo: ["Next.js", "Laravel", "Vue"], cari: "Cari Next.js atau Laravel", judul: "Framework buat web portofolio", angka: "" },
-  harness: { label: "Agent harness", isi: "Aplikasi yang menjalankan AI agent", logo: ["Claude Code", "Codex", "OpenCode"], cari: "Cari Claude Code atau Codex", judul: "Harness paling enak dipakai", angka: "Angka: tugas coding yang selesai" },
+  harness: { label: "Agent harness", isi: "Aplikasi yang menjalankan AI agent", logo: ["Claude Code", "Codex", "OpenCode"], cari: "Cari Claude Code atau Codex", judul: "Harness paling enak dipakai", angka: "Angka: tugas coding yang selesai, sisanya belum dites" },
 };
 const KOLOM = "id,nama,foto,kategori,judul,keterangan,isi,status,diubah_pada";
 const PER_MUAT = 30;
-const logoNama = new Map([...Object.entries(LOGO), ...[...MODEL_LAIN, ...FRAMEWORK, ...TIER].map((t) => [t.nama, t.logo])]
+const logoNama = new Map([...SKILL_LAIN.map((s) => [s.nama, s.logo]), ...Object.entries(LOGO), ...[...MODEL_LAIN, ...FRAMEWORK, ...HARNESS_LAIN, ...TIER].map((t) => [t.nama, t.logo])]
   .filter(([, berkas]) => berkas).map(([nama, berkas]) => [nama.toLowerCase(), berkas]));
 const cari = (id) => document.getElementById(id);
 const formList = cari("form-list");
@@ -36,6 +36,7 @@ function ubin(nama) {
   hasil.ariaHidden = "true";
   if (berkas) {
     const gambar = document.createElement("img");
+    gambar.loading = "lazy";
     gambar.src = `logo/${encodeURIComponent(berkas)}`;
     gambar.alt = "";
     hasil.append(gambar);
@@ -104,16 +105,17 @@ async function daftarSkill() {
   })();
   await skillDimuat;
   const angka = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 0 });
-  return REPO.filter((r) => /skill/i.test(r.jenis))
+  const pilihan = REPO.filter((r) => /skill/i.test(r.jenis))
     .map((r) => ({ nama: r.nama, catatan: r.kategori, bintang: STATUS.repo[r.nama]?.bintang ?? 0 }))
     .sort((a, b) => b.bintang - a.bintang)
     .map((r) => ({ ...r, nilai: r.bintang ? angka.format(r.bintang) : "" }));
+  return [...pilihan, ...SKILL_LAIN];
 }
 
 function daftarPilihan(kategori) {
   const skor = (m) => Number.parseFloat(m.nilai.replace(",", ".")) || 0;
   if (kategori === "model") return [...TIER.filter((t) => t.kategori === "Model AI"), ...MODEL_LAIN].sort((a, b) => skor(b) - skor(a));
-  if (kategori === "harness") return TIER.filter((t) => t.kategori === "Harness");
+  if (kategori === "harness") return [...TIER.filter((t) => t.kategori === "Harness"), ...HARNESS_LAIN];
   return kategori === "framework" ? FRAMEWORK : daftarSkill();
 }
 

@@ -216,8 +216,10 @@ for (const k of TIER_STACK) {
   }
 }
 for (const { nama, lama, baru } of halamanBerversi()) assert.ok(lama === baru, `${nama}: versi berkasnya sudah lama, jalankan node versi.mjs`);
-const { MODEL_LAIN, FRAMEWORK } = vm.runInNewContext(`${["model-lain.js", "framework.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ MODEL_LAIN, FRAMEWORK })`);
-for (const [bagian, daftar] of [["MODEL_LAIN", [...model, ...MODEL_LAIN]], ["FRAMEWORK", FRAMEWORK]]) {
+const { MODEL_LAIN, FRAMEWORK, HARNESS_LAIN, SKILL_LAIN } = vm.runInNewContext(`${["model-lain.js", "framework.js", "harness-lain.js", "skill-lain.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ MODEL_LAIN, FRAMEWORK, HARNESS_LAIN, SKILL_LAIN })`);
+const skillRepo = data.REPO.filter((r) => /skill/i.test(r.jenis)).map((r) => ({ nama: r.nama, catatan: r.kategori }));
+const harnessPapan = data.TIER.filter((d) => d.kategori === "Harness").map((d) => ({ ...d, catatan: d.catatan ?? d.nilai }));
+for (const [bagian, daftar] of [["MODEL_LAIN", [...model, ...MODEL_LAIN]], ["FRAMEWORK", FRAMEWORK], ["HARNESS_LAIN", [...harnessPapan, ...HARNESS_LAIN]], ["SKILL_LAIN", [...skillRepo, ...SKILL_LAIN]]]) {
   assert.equal(new Set(daftar.map((d) => d.nama.toLowerCase())).size, daftar.length, `${bagian}: ada nama yang dobel`);
   for (const d of daftar) {
     cekTeks(`${bagian} "${d.nama}"`, d, ["nama", "catatan"]);
