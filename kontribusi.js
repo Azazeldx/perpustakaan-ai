@@ -11,10 +11,11 @@ const kelolaAdminEl = document.querySelector("#kelola-admin");
 const daftarAdminEl = document.querySelector("#daftar-admin");
 const formAdminEl = document.querySelector("#form-admin");
 const batasBerkas = 10 * 1024 * 1024;
-const ekstensi = { pdf: "application/pdf", txt: "text/plain", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+const ekstensi = { pdf: "application/pdf", txt: "text/plain", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 let offset = 0;
 let statusFilter = "baru";
 let berkasTersimpan = [];
+const hasilPindai = new Map();
 let muatan = 0;
 
 function pesanKirim(error) {
@@ -24,6 +25,41 @@ function pesanKirim(error) {
 
 function namaAman(nama) {
   return nama.replace(/[^a-zA-Z0-9.-]/g, "_").slice(-80) || "berkas";
+}
+
+async function pindai(path) {
+  const { data, error } = await klien.functions.invoke("pindai", { body: { path } });
+  if (!error) return data;
+  const isi = await error.context?.json?.().catch(() => null);
+  throw new Error(isi?.pesan ?? "Berkas gagal dipindai. Coba lagi sebentar lagi.");
+}
+
+function barisBerkas(path) {
+  const nama = path.split("/").pop().slice(37);
+  const hasil = hasilPindai.get(path);
+  const baris = elemen("div", undefined, "baris-berkas");
+  if (hasil?.status === "bersih") {
+    baris.append(fileButton(path), elemen("span", hasil.virustotal === "aman" ? "Lolos pindai dan VirusTotal" : "Lolos pindai", "meta"));
+  } else if (hasil?.status === "bahaya") {
+    baris.append(elemen("span", nama), elemen("span", `Diblokir. ${hasil.alasan}`, "meta"));
+  } else {
+    baris.append(elemen("span", nama));
+    const tombolPindai = tombol("Pindai dulu", async () => {
+      tombolPindai.disabled = true;
+      pesan("Memindai berkas...");
+      try {
+        hasilPindai.set(path, await pindai(path));
+        pesan("Pemindaian selesai.");
+        baris.replaceWith(barisBerkas(path));
+      } catch (error) {
+        pesan(error.message, true);
+        tombolPindai.disabled = false;
+      }
+    });
+    tombolPindai.setAttribute("aria-label", `Pindai ${nama}`);
+    baris.append(tombolPindai);
+  }
+  return baris;
 }
 
 function fileButton(path) {
@@ -60,7 +96,7 @@ function kartuKiriman(item) {
     kartu.append(link);
   }
   const fileList = elemen("div", undefined, "berkas");
-  (item.berkas || []).forEach(path => fileList.append(fileButton(path)));
+  (item.berkas || []).forEach(path => fileList.append(barisBerkas(path)));
   if (fileList.childElementCount) kartu.append(fileList);
   kartu.append(elemen("span", item.status === "baru" ? "Baru" : item.status === "dibuat" ? "Dibuat" : "Ditolak", "status-kiriman"));
   kartu.append(elemen("div", formatTanggal(item.dibuat_pada), "meta"));
@@ -151,6 +187,13 @@ async function muatKiriman() {
   if (urutan !== muatan) return;
   muatLagiEl.disabled = false;
   if (error) return pesan(pesanError(error), true);
+  const berkas = data.flatMap(item => item.berkas || []);
+  if (berkas.length) {
+    const pindaian = await klien.from("pindaian").select("path,status,alasan,virustotal").in("path", berkas);
+    if (urutan !== muatan) return;
+    if (pindaian.error) pesan(pesanError(pindaian.error), true);
+    else pindaian.data.forEach(satu => hasilPindai.set(satu.path, satu));
+  }
   if (!offset && !data.length) kirimanEl.append(elemen("p", "Belum ada kiriman."));
   data.forEach(item => kirimanEl.append(kartuKiriman(item)));
   offset += data.length;
@@ -207,7 +250,7 @@ document.querySelector("#contoh-lain").addEventListener("click", () => {
 
 function tampilkanLogin() {
   const daftar = elemen("dl", undefined, "bisa-dikirim");
-  for (const [nama, isi] of [["Teks", "Tips, catatan, atau pengalamanmu sendiri."], ["Link", "Repo, situs keren, atau video Instagram."], ["File", "Maksimal 3 file PDF, TXT, atau Word, 10 MB per file."]]) {
+  for (const [nama, isi] of [["Teks", "Tips, catatan, atau pengalamanmu sendiri."], ["Link", "Repo, situs keren, atau video Instagram."], ["File", "Maksimal 3 file PDF, TXT, atau DOCX, 10 MB per file. Semuanya dipindai dulu."]]) {
     daftar.append(elemen("dt", nama), elemen("dd", isi));
   }
   akunEl.replaceChildren(
@@ -231,8 +274,8 @@ async function kirim(event) {
   if (link?.length > 500) return pesan("Link maksimal 500 karakter.", true);
   if (files.length > 3) return pesan("Maksimal 3 berkas.", true);
   for (const file of files) {
-    const ext = file.name.toLowerCase().match(/\.(pdf|txt|docx?)$/)?.[1];
-    if (!ext || file.size > batasBerkas) return pesan("Berkas harus PDF, TXT, DOC, atau DOCX dan maksimal 10 MB.", true);
+    if (/\.doc$/i.test(file.name)) return pesan(`${file.name} memakai format Word lama. Buka di Word atau Google Docs, lalu simpan sebagai DOCX.`, true);
+    if (!/\.(pdf|txt|docx)$/i.test(file.name) || file.size > batasBerkas) return pesan("Berkas harus PDF, TXT, atau DOCX dan maksimal 10 MB.", true);
   }
   if (!teks && !link && !files.length) return pesan("Isi teks, link, atau pilih berkas dulu.", true);
   const kirimButton = formEl.querySelector("button[type=submit]");
@@ -241,18 +284,24 @@ async function kirim(event) {
   try {
     const berkas = [];
     for (const file of files) {
-      const sebelumnya = berkasTersimpan.find(item => item.file === file);
-      if (sebelumnya) {
-        berkas.push(sebelumnya.path);
-        continue;
+      let tersimpan = berkasTersimpan.find(item => item.file === file);
+      if (!tersimpan) {
+        const ext = file.name.toLowerCase().split(".").pop();
+        const path = `${pengguna.id}/${crypto.randomUUID()}-${namaAman(file.name)}`;
+        const { error } = await klien.storage.from("kiriman").upload(path, file, { contentType: ekstensi[ext], upsert: false });
+        if (error) throw error;
+        tersimpan = { file, path };
+        berkasTersimpan.push(tersimpan);
       }
-      const ext = file.name.toLowerCase().split(".").pop();
-      const path = `${pengguna.id}/${crypto.randomUUID()}-${namaAman(file.name)}`;
-      const { error } = await klien.storage.from("kiriman").upload(path, file, { contentType: ekstensi[ext], upsert: false });
-      if (error) throw error;
-      berkasTersimpan.push({ file, path });
-      berkas.push(path);
+      if (!tersimpan.bersih) {
+        pesan(`Memindai ${file.name}...`);
+        const hasil = await pindai(tersimpan.path);
+        if (hasil.status !== "bersih") return pesan(`${file.name} ditolak. ${hasil.alasan}`, true);
+        tersimpan.bersih = true;
+      }
+      berkas.push(tersimpan.path);
     }
+    pesan("Sedang mengirim...");
     const { error } = await klien.from("kiriman").insert({ judul, teks, link, berkas });
     if (error) throw error;
     formEl.reset();

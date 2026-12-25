@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css?v=aec3c35b">
-  <link rel="stylesheet" href="kontribusi.css?v=b4b867a4">
+  <link rel="stylesheet" href="kontribusi.css?v=6cc50cfb">
 </head>
 <body>
   <main>
@@ -44,8 +44,8 @@
         <label for="link-kiriman">Link</label>
         <input id="link-kiriman" name="link" type="url" maxlength="500" inputmode="url" placeholder="https://">
         <label for="berkas-kiriman">Berkas</label>
-        <input id="berkas-kiriman" name="berkas" type="file" accept=".pdf,.txt,.doc,.docx" multiple>
-        <small>PDF, TXT, DOC, atau DOCX. Maksimal 3 berkas, 10 MB per berkas.</small>
+        <input id="berkas-kiriman" name="berkas" type="file" accept=".pdf,.txt,.docx" multiple aria-describedby="ket-berkas">
+        <small id="ket-berkas">PDF, TXT, atau DOCX. Maksimal 3 berkas, 10 MB per berkas. Berkas dengan macro, script, atau sandi ditolak.</small>
         <button class="tombol utama" type="submit">Kirim</button>
       </form>
     </section>
@@ -80,6 +80,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous" defer></script>
   <script src="kunci.js?v=c3b32a92" defer></script>
   <script src="akun.js?v=a3e65c68" defer></script>
-  <script src="kontribusi.js?v=a646a2e5" defer></script>
+  <script src="kontribusi.js?v=d6678d42" defer></script>
 </body>
 </html>

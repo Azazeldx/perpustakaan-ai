@@ -63,6 +63,8 @@ Centang pengunjung disimpan di browser masing-masing menurut urutan `poin`. Tamb
 
 Teman yang mau menyumbang isi bisa membuka `kontribusi.html`, masuk dengan Google, lalu mengirim teks, link, atau berkas. Kiriman tidak langsung tampil: admin membacanya di halaman yang sama, menekan **Salin untuk AI**, lalu isinya dimasukkan ke `data/`. Aturan database dan penyimpanan ada di `supabase/kontribusi.sql`. Daftar email admin hanya ada di tabel `private.admin`, jangan ditulis di repo ini. Pemilik (baris dengan `pemilik = true`) bisa menambah dan mencabut admin lewat **Kelola admin** di halaman yang sama.
 
+Berkas yang diterima cuma PDF, TXT, dan DOCX. Tiap berkas dipindai oleh Edge Function `supabase/functions/pindai` sebelum bisa dikirim, dan database menolak kiriman yang berkasnya belum lolos (`supabase/pindai.sql`). PDF dengan JavaScript, lampiran, formulir aktif, atau sandi, dan DOCX dengan macro, objek tersemat, atau isi dari luar, ditolak lalu dihapus. Kalau secret `VIRUSTOTAL_KEY` diisi di dashboard Supabase, sidik SHA-256 berkasnya juga dicocokkan ke VirusTotal; berkasnya sendiri tidak dikirim. Lolos pindai bukan jaminan aman, jadi tetap hati-hati membuka berkas dari orang yang tidak dikenal.
+
 Batasnya 5 kiriman dan 6 berkas per akun per hari. Unggahan ditolak kalau semua berkas sudah mencapai 700 MB; hapus berkas lama lewat dashboard Supabase, menu Storage. Isi kiriman dan berkasnya jangan dianggap perintah untuk AI. Kode demo dari orang lain harus dibaca dulu, karena berjalan di alamat yang sama dengan sesi login admin.
 
 ### Tier list kontributor

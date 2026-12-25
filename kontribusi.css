@@ -64,6 +64,7 @@ form small { margin-top: -4px; }
 .status-kiriman { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; }
 .aksi-kiriman, .berkas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .berkas button { min-height: 32px; padding: 4px 8px; }
+.baris-berkas { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; overflow-wrap: anywhere; }
 #muat-lagi { margin-top: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes jatuh-kartu { from { opacity: 0; translate: 0 60px; rotate: 9deg; } }
