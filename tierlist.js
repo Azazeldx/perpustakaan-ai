@@ -136,6 +136,8 @@ function gambarPapan() {
   const lama = new Map([...kartuSusun].map(([item, kartu]) => [item, kartu.getBoundingClientRect()]));
   kartuSusun = new Map();
   papanSusun.replaceChildren(papan(draf.isi, kartuSunting));
+  cari("ket-papan").textContent = ["Papan masih kosong. Itemmu muncul di sini setelah kamu menekan Taruh di papan.", "Tambah minimal satu item lagi, baru bisa dikirim."][draf.isi.length]
+    ?? "Tekan item untuk mengubahnya. Di laptop bisa digeser, atau pakai tombol panah.";
   if (!bolehGerak.matches) return;
   for (const [item, kartu] of kartuSusun) {
     const dari = lama.get(item);
@@ -362,10 +364,11 @@ function tampilkanMasuk() {
 
 async function mulai() {
   cari("contoh").append(papan([
-    { nama: "Kopi susu", tier: "S", alasan: "Melek, manis, dan ada di semua warung." },
-    { nama: "Lo-fi", tier: "A", alasan: "Nemenin tanpa ngajak nyanyi." },
-    { nama: "Mie instan", tier: "B", alasan: "Enak, tapi habis itu ngantuk." },
-    { nama: "Scroll reels", tier: "D", alasan: "Lima menit jadi dua jam." },
+    { nama: "Astro", tier: "S", alasan: "Hasilnya ringan, pas buat halaman yang jarang berubah." },
+    { nama: "Next.js", tier: "A", alasan: "Enak kalau nanti mau tambah blog atau login." },
+    { nama: "Svelte", tier: "B", alasan: "Kodenya singkat, tapi contohnya lebih sedikit." },
+    { nama: "React", tier: "C", alasan: "Router dan build-nya harus kamu atur sendiri." },
+    { nama: "Laravel", tier: "D", alasan: "Butuh server PHP cuma untuk beberapa halaman." },
   ]));
   if (!await ambilAkun()) {
     cari("akun").replaceChildren();
@@ -374,7 +377,7 @@ async function mulai() {
   if (pengguna) siapkanPenyusun();
   else tampilkanMasuk();
   await Promise.all([muatSemua(), bukaDariLink()]);
-  if (location.hash === "#buat") cari("buat").scrollIntoView();
+  if (["#buat", "#moderasi"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 
 papanSusun.addEventListener("dragover", (event) => {

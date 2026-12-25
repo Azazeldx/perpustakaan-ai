@@ -97,7 +97,8 @@ form textarea { resize: vertical; }
   .kepala .item { animation: tempel .5s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: .35s; }
   .kepala .lajur:nth-child(2) .item { animation-delay: .5s; }
   .kepala .lajur:nth-child(3) .item { animation-delay: .65s; }
-  .kepala .lajur:nth-child(5) .item { animation-delay: .8s; }
+  .kepala .lajur:nth-child(4) .item { animation-delay: .8s; }
+  .kepala .lajur:nth-child(5) .item { animation-delay: .95s; }
   .daftar-tier[open] .item { animation: tempel .4s cubic-bezier(.3, 1.4, .5, 1) both; }
   .lajur, .pilih-tier label { transition: background-color .15s; }
 }

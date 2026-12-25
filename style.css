@@ -132,6 +132,13 @@ nav > a svg { color: var(--muted); flex: 0 0 18px; }
 nav > a[href="kontribusi.html"] svg { color: inherit; }
 nav > a[aria-current] svg { color: var(--accent); }
 .angka { color: var(--muted); font-variant-numeric: tabular-nums; }
+.lencana { min-width: 24px; margin-left: auto; padding: 0 7px; border-radius: 99px; background: #b3261e; color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; }
+.sisi:has(.lencana) .burger { position: relative; }
+.sisi:has(.lencana) .burger::after { content: ""; position: absolute; top: 6px; right: 4px; width: 12px; height: 12px; border: 2px solid var(--ground); border-radius: 50%; background: #b3261e; }
+@media (min-width: 761px) {
+  .ringkas nav > a[href="tierlist.html"] { position: relative; }
+  .ringkas nav > a > span.lencana { top: 0; right: 0; width: auto; min-width: 18px; height: 18px; padding: 0 4px; clip-path: none; font-size: 11px; line-height: 18px; }
+}
 nav .angka { margin-left: auto; font-size: 13px; font-weight: 400; }
 .sub { display: grid; gap: 2px; margin: 2px 0 8px 21px; padding-left: 8px; border-left: 1px solid var(--border); }
 .sub:empty { display: none; }

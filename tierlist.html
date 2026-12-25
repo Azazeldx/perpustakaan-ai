@@ -24,7 +24,7 @@
         <a class="ajakan" href="#buat">Buat tier list</a>
       </div>
       <figure>
-        <figcaption>Contoh: teman begadang ngoding</figcaption>
+        <figcaption>Contoh: framework buat web portofolio</figcaption>
         <div id="contoh"></div>
       </figure>
     </div>
@@ -43,11 +43,12 @@
         <div class="meja">
           <form id="form-item">
             <h3 id="judul-item">Tambah item</h3>
+            <p id="ket-item">Isi satu hal yang mau kamu nilai, lalu taruh di papan. Ulangi untuk yang berikutnya.</p>
             <label for="nama-item">Nama</label>
-            <input id="nama-item" name="nama" maxlength="60" required list="saran-item" autocomplete="off">
+            <input id="nama-item" name="nama" maxlength="60" required list="saran-item" autocomplete="off" placeholder="Misalnya: Codex">
             <datalist id="saran-item"></datalist>
             <fieldset class="pilih-tier">
-              <legend>Tier</legend>
+              <legend>Tier <span class="meta">(S paling bagus, D paling bawah)</span></legend>
               <label><input type="radio" name="tier" value="S" required>S</label>
               <label><input type="radio" name="tier" value="A">A</label>
               <label><input type="radio" name="tier" value="B">B</label>
@@ -64,7 +65,7 @@
           </form>
           <div>
             <div id="papan-susun"></div>
-            <p class="meta" id="ket-papan">Tekan item untuk mengubahnya. Di laptop bisa digeser, atau pakai tombol panah.</p>
+            <p class="meta" id="ket-papan"></p>
           </div>
         </div>
         <div class="aksi kirim">
@@ -92,6 +93,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous" defer></script>
   <script src="data/logo.js" defer></script>
   <script src="data/tier.js" defer></script>
+  <script src="kunci.js" defer></script>
   <script src="akun.js" defer></script>
   <script src="tierlist.js" defer></script>
 </body>

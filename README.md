@@ -65,6 +65,10 @@ Batasnya 5 kiriman dan 6 berkas per akun per hari. Unggahan ditolak kalau semua 
 
 `tierlist.html` bisa dibaca siapa saja. Untuk membuat, orang harus masuk dengan Google, lalu mengisi 2 sampai 40 item, masing-masing dengan tier S sampai D dan alasan. Tier list baru atau yang diedit menunggu persetujuan admin di halaman yang sama; buatan admin langsung tampil. Batasnya 20 tier list per akun. Isinya tersimpan di Supabase, bukan di `data/`, dan aturannya ada di `supabase/tierlist.sql`. Nama yang sama dengan entri di `data/tier.js` atau `data/logo.js` otomatis memakai logonya.
 
+### Notifikasi admin
+
+Kiriman baru, tier list baru, dan tier list tampil yang diedit mengirim notifikasi ke HP lewat [ntfy](https://ntfy.sh). Isinya hanya jenis, judul, nama pengirim, dan link. Pengirim yang sama paling banyak memicu satu notifikasi per jenis tiap 5 menit, dan kiriman admin tidak memicu apa pun. Nama topiknya rahasia, disimpan di Vault Supabase dengan nama `ntfy_topik`; jangan ditulis di repo ini. Aturannya ada di `supabase/notifikasi.sql`. Admin yang sudah login juga melihat jumlah yang perlu dicek di menu koleksi.
+
 Proyek gratis Supabase dijeda kalau sepi sekitar seminggu. Kalau login atau kirim gagal, aktifkan lagi dari dashboard.
 
 ## Catatan data
