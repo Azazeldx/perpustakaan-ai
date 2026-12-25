@@ -31,7 +31,7 @@ Koleksi motion CSS, demo Premium, komponen antarmuka, referensi website, repo AI
 | Isi skill di Pohon karir | `data/karir-1.js` dan `data/karir-2.js` |
 
 1. Salin satu entri yang sudah ada, lalu ganti isinya. Contoh entri video ada di bawah.
-2. Jalankan `node cek.mjs`. Kalau ada yang kurang, pesannya menyebut entri dan kolomnya.
+2. Jalankan `node versi.mjs`, lalu `node cek.mjs`. Yang pertama memperbarui `?v=` di halaman HTML supaya pengunjung tidak memakai berkas lama dari cache. Kalau ada yang kurang, pesan `cek.mjs` menyebut entri dan kolomnya.
 3. Commit dan push ke `main`. Web ikut berubah setelah GitHub Pages selesai deploy.
 
 Bisa juga dari HP: buka filenya di GitHub, tekan ikon pensil, lalu commit.

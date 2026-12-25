@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import vm from "node:vm";
+import { halamanBerversi } from "./versi.mjs";
 
 const folderData = new URL("data/", import.meta.url);
 const halaman = readFileSync(new URL("koleksi.html", import.meta.url), "utf8");
-assert.doesNotMatch(halaman, /<script\b[^>]*\bsrc=["']data\/(?:premium|komponen|demo)(?:-\d+)?\.js["']/,
+assert.doesNotMatch(halaman, /<script\b[^>]*\bsrc=["']data\/(?:premium|komponen|demo)(?:-\d+)?\.js["'?]/,
   "Data Premium, Komponen, dan demo Library harus dimuat belakangan");
 const berkas = readdirSync(folderData).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
 const premium = berkas.filter((f) => /^premium.*\.js$/.test(f) && f !== "premium.js");
@@ -214,6 +215,7 @@ for (const k of TIER_STACK) {
     if (p.logo) cekLogo(p.nama, Object.hasOwn(logo, p.logo) ? logo[p.logo] : p.logo);
   }
 }
+for (const { nama, lama, baru } of halamanBerversi()) assert.ok(lama === baru, `${nama}: versi berkasnya sudah lama, jalankan node versi.mjs`);
 const { MODEL_LAIN, FRAMEWORK } = vm.runInNewContext(`${["model-lain.js", "framework.js"].map((f) => readFileSync(new URL(f, folderData), "utf8")).join("\n;\n")}\n;({ MODEL_LAIN, FRAMEWORK })`);
 for (const [bagian, daftar] of [["MODEL_LAIN", [...model, ...MODEL_LAIN]], ["FRAMEWORK", FRAMEWORK]]) {
   assert.equal(new Set(daftar.map((d) => d.nama.toLowerCase())).size, daftar.length, `${bagian}: ada nama yang dobel`);
