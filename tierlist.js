@@ -1,7 +1,7 @@
 const TINGKAT = ["S", "A", "B", "C", "D"];
 const STATUS_LIST = { menunggu: "Menunggu dicek", tampil: "Tampil", ditolak: "Ditolak" };
 const KATEGORI = {
-  model: { label: "Model AI", isi: "Claude, GPT, Gemini, dan ratusan lainnya", logo: ["Claude Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Neon"], cari: "Cari Claude, GPT, atau Kimi", judul: "AI buat ngerjain tugas", angka: "Angka: skor kecerdasan Artificial Analysis" },
+  model: { label: "Model AI", isi: "Claude, GPT, Gemini, dan ratusan lainnya", logo: ["Claude Opus 5.6", "GPT-6.3 Astra", "Gemini 4 Neon"], cari: "Cari Claude, GPT, atau Kimi", judul: "AI buat ngerjain tugas", angka: "Angka: skor kecerdasan Artificial Analysis, model lama tidak punya" },
   skill: { label: "Skill", isi: "Skill dan plugin untuk AI agent", logo: ["ponytail", "superpowers", "taste-skill"], cari: "Cari ponytail atau superpowers", judul: "Skill yang wajib dipasang", angka: "Angka: bintang GitHub" },
   framework: { label: "Framework", isi: "Web, backend, CSS, mobile, dan desktop", logo: ["Next.js", "Laravel", "Vue"], cari: "Cari Next.js atau Laravel", judul: "Framework buat web portofolio", angka: "" },
   harness: { label: "Agent harness", isi: "Aplikasi yang menjalankan AI agent", logo: ["Claude Code", "Codex", "OpenCode"], cari: "Cari Claude Code atau Codex", judul: "Harness paling enak dipakai", angka: "Angka: tugas coding yang selesai" },
@@ -133,7 +133,7 @@ async function siapkanSaran(kategori) {
       teks.append(elemen("strong", p.nama), elemen("span", p.catatan ?? "", "meta"));
       node.append(ubin(p.nama), teks, elemen("span", p.nilai ?? "", "saran-nilai"));
       node.addEventListener("click", () => pilihSaran(satu));
-      const satu = { nama: p.nama, node, kunci: bersihkanKata(`${p.nama} ${p.catatan ?? ""}`) };
+      const satu = { nama: p.nama, node, kunci: bersihkanKata(`${p.nama} ${p.catatan ?? ""}`), versi: [...p.nama.matchAll(/(?<![\d.])\d/g)].map((m) => p.nama.slice(m.index).toLowerCase()) };
       return satu;
     });
     daftarSaran.append(...saran.map((s) => s.node));
@@ -161,11 +161,11 @@ function tandaiSaran(baru) {
 
 function bukaSaran() {
   const semuanya = kotakSaran.hidden && saran.some((s) => s.nama === inputNama.value);
-  const kata = semuanya ? [] : bersihkanKata(inputNama.value).split(/\s+/).filter(Boolean);
+  const kata = semuanya ? [] : inputNama.value.toLowerCase().split(/\s+/).filter(bersihkanKata);
   const terpakai = new Set(draf.isi.filter((i) => i !== disunting).map((i) => i.nama.toLowerCase()));
   let jumlah = 0;
   for (const s of saran) {
-    s.node.hidden = !kata.every((k) => s.kunci.includes(k));
+    s.node.hidden = !kata.every((k) => /^\d/.test(k) ? s.versi.some((v) => v.startsWith(k)) : s.kunci.includes(bersihkanKata(k)));
     s.node.ariaDisabled = String(terpakai.has(s.nama.toLowerCase()));
     s.node.ariaSelected = String(s.nama === inputNama.value);
     jumlah += !s.node.hidden;
